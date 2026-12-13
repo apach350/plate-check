@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plate Check</title>
+<meta name="description" content="Snap a meal, see calories and healthier swaps, and plan your week around your work and workouts.">
+<meta name="theme-color" content="#F4F6F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C0F0D" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plate Check">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand"><span class="mark"></span><span>Plate Check</span></div>
+    <span id="saveNote" class="save-note" aria-live="polite"></span>
+  </header>
+  <main>
+    <section id="view-today" class="view" aria-label="Today"></section>
+    <section id="view-plan" class="view" aria-label="Weekly plan" hidden></section>
+    <section id="view-setup" class="view" aria-label="Setup" hidden></section>
+  </main>
+</div>
+<div class="fab-wrap" id="fabWrap"><div class="fab-in">
+  <button class="fab" id="fab" type="button" data-act="snap">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+    Snap a meal
+  </button>
+</div></div>
+<nav class="tabs" aria-label="Sections"><div class="tabs-in">
+  <button class="tab" type="button" data-act="tab" data-tab="today"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>Today</button>
+  <button class="tab" type="button" data-act="tab" data-tab="plan"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Plan</button>
+  <button class="tab" type="button" data-act="tab" data-tab="setup"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 17h14"/><circle cx="9" cy="7" r="2.5" fill="var(--card)"/><circle cx="15" cy="17" r="2.5" fill="var(--card)"/></svg>Setup</button>
+</div></nav>
+<div id="sheetRoot"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<input id="fileCam" type="file" accept="image/*" capture="environment" hidden>
+<input id="fileLib" type="file" accept="image/*" hidden>
+
+<script src="ai.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
