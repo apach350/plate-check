@@ -11,6 +11,8 @@ Two more tabs cover training:
 
 **Play rewards** turn the week into a deal. Finish every workout you planned in Train and Home unlocks one reward that you pick yourself, such as a treat meal, an extra rest day, a dessert night or a sleep-in. The default list is editable (up to 8 rewards). You get one reward per week. If you finish a week and forget to claim it, it stays claimable until the end of the following week. You can undo a claim. If you take back your last workout before claiming, the reward locks again. Rewards stay on your phone and are never shared with a group.
 
+**Monthly medals** reward consistency. A week is perfect when every workout in your plan is done, Monday to Sunday. A month earns a medal when three of its weeks are perfect (a week counts toward the month it starts in). Home shows this month's progress, a shelf of your medals, and a ghost medal for the month still in progress. If you undo workouts so that this month falls below three perfect weeks, that month's medal is taken back. Medals from earlier months stay. Your medal count and the months you earned them are shared with your group, and nothing else about your reward choices is.
+
 **Personal records (PRs)** live on Home. Type the weight on an exercise in Train and tap **Mark workout done**, and that weight is logged. You can also tap **Log a lift** on Home. Tap a lift to see its progress line and history.
 
 Everything runs in the browser. There is no server and no account.
@@ -44,7 +46,7 @@ The group leaderboard needs somewhere to keep everyone's scores. Each group uses
 4. In Work Hard Play Hard, open **Home > Set up a group > Start a group**. Enter your name, a group name, the URL and the key, then **Create group**.
 5. Tap **Share invite link** and send it to your friends. When they open it they type a name and join. If a friend uses the app from their home screen, they should copy the link, open the app, and choose **Join with a link**.
 
-What the leaderboard shows: workouts finished this week, weekly workout streak, PRs set in the last 30 days, strength gain (how far your best lifts have risen since you started logging them, which stands in for muscle gain because the app cannot measure muscle) and, only if you switch it on, weight change over 30 days as a percent. Meals, photos and your actual weight are never uploaded.
+What the leaderboard shows: workouts finished this week, weekly workout streak, monthly consistency medals, PRs set in the last 30 days, strength gain (how far your best lifts have risen since you started logging them, which stands in for muscle gain because the app cannot measure muscle) and, only if you switch it on, weight change over 30 days as a percent. Meals, photos and your actual weight are never uploaded.
 
 How it is locked down: the two tables have no public access at all. The app can only call four small functions, a group can only be found by its long random code, and each member has a secret stored on their own phone, so nobody can overwrite another person's scores. Anyone who has an invite link can join that group, so share it only with people you want in. The publishable key inside the link is designed to be public. A free Supabase project may be paused after a long stretch without use. If the leaderboard stops loading, restore the project from the Supabase dashboard.
 

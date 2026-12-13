@@ -3,11 +3,12 @@
   "use strict";
   var S = ctx.S, $ = ctx.$, esc = ctx.esc, toast = ctx.toast, str = ctx.str, clamp = ctx.clamp, TR = ctx.TR, LIFT = ctx.LIFT;
   var GUIDE = "https://github.com/apach350/plate-check#group-challenge-setup";
-  var CATS = [["all", "Overall"], ["w", "Workouts"], ["st", "Streak"], ["pr", "PRs"], ["sg", "Strength"], ["wc", "Weight"]];
+  var CATS = [["all", "Overall"], ["w", "Workouts"], ["st", "Streak"], ["md", "Medals"], ["pr", "PRs"], ["sg", "Strength"], ["wc", "Weight"]];
   var NOTE = {
     all: "Points from every category. The higher you rank in each one, the more points you earn.",
     w: "Workouts finished this week, Monday to Sunday.",
     st: "Weeks in a row you finished all your planned workouts.",
+    md: "Monthly consistency medals. A month earns one when three of its weeks are perfect weeks, with every planned workout done.",
     pr: "Lifts where you beat your own best in the last 30 days.",
     sg: "How much your best lifts have gone up since you started logging them. The app can't measure muscle, so this stands in for muscle gain.",
     wc: "Weight change over the last 30 days, as a percent. The biggest drop ranks first. Only people who switch this on appear."
@@ -102,7 +103,8 @@
     var T = TR.T, t = ctx.dayKey(Date.now()), mon = monday(), i;
     var plan = TR.weekHasDays() ? T.week.filter(function (d) { return d && d.type !== "rest"; }).length : T.prefs.days.length, streak = 0;
     if (plan > 0) for (i = 0; i < 52; i++) { if (weekCount(ctx.addDays(mon, -7 * i)) >= plan) streak++; else if (i > 0) break; }
-    return { v: 1, wk: mon, w: weekCount(mon), p: plan, st: streak, pr: LIFT.prsSince(ctx.addDays(t, -30)), sg: LIFT.strengthGain(), wc: cfg && cfg.shareWeight ? weightChange(t) : null };
+    var medals = ctx.MEDALS ? ctx.MEDALS.months() : [];
+    return { v: 1, wk: mon, w: weekCount(mon), p: plan, st: streak, pr: LIFT.prsSince(ctx.addDays(t, -30)), sg: LIFT.strengthGain(), wc: cfg && cfg.shareWeight ? weightChange(t) : null, md: medals.length, mm: medals.slice(-12) };
   }
 
   /* ---------- sync ---------- */
@@ -119,7 +121,8 @@
   function cleanMember(m) {
     if (!m || typeof m.id !== "string") return null;
     var s = m.stats && typeof m.stats === "object" ? m.stats : {};
-    return { id: m.id, name: str(m.name, 24) || "Member", s: { wk: typeof s.wk === "string" ? s.wk : "", w: num(s.w, 0, 100), p: num(s.p, 0, 14), st: num(s.st, 0, 520), pr: num(s.pr, 0, 500), sg: numOrNull(s.sg), wc: numOrNull(s.wc) } };
+    var mm = (Array.isArray(s.mm) ? s.mm : []).filter(function (k) { return typeof k === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(k); }).slice(-12);
+    return { id: m.id, name: str(m.name, 24) || "Member", s: { wk: typeof s.wk === "string" ? s.wk : "", w: num(s.w, 0, 100), p: num(s.p, 0, 14), st: num(s.st, 0, 520), pr: num(s.pr, 0, 500), sg: numOrNull(s.sg), wc: numOrNull(s.wc), md: Math.max(num(s.md, 0, 600), mm.length), mm: mm } };
   }
   function pull() {
     if (!C || R.pulling) return Promise.resolve();
@@ -144,6 +147,7 @@
     switch (cat) {
       case "w": return s.wk === mon ? s.w : 0;
       case "st": return s.wk === mon || s.wk === prev ? s.st : 0;
+      case "md": return s.md;
       case "pr": return s.pr;
       case "sg": return s.sg;
       default: return s.wc;
@@ -155,6 +159,12 @@
     return out;
   }
   function pct(v) { return (v < 0 ? "−" : v > 0 ? "+" : "") + Math.abs(v).toFixed(1) + "%"; }
+  var MABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function medalMonths(s) {
+    var mm = s.mm || [], last = mm.slice(-3).reverse().map(function (k) { return MABBR[+k.slice(5, 7) - 1] + " " + k.slice(0, 4); });
+    if (!last.length) return s.md ? "" : "None yet";
+    return last.join(", ") + (s.md > last.length ? " and " + (s.md - last.length) + " more" : "");
+  }
   function plural(n, a, b) { return n + " " + (n === 1 ? a : b); }
   function standings(cat) {
     if (!C || !R.board) return [];
@@ -164,7 +174,7 @@
     var rows, pts = {};
     if (cat === "all") {
       ms.forEach(function (m) { pts[m.id] = 0; });
-      ["w", "st", "pr", "sg", "wc"].forEach(function (c) { var rm = rankMap(ms, c, mon, prev); Object.keys(rm).forEach(function (id) { pts[id] += ms.length - rm[id] + 1; }); });
+      ["w", "st", "md", "pr", "sg", "wc"].forEach(function (c) { var rm = rankMap(ms, c, mon, prev); Object.keys(rm).forEach(function (id) { pts[id] += ms.length - rm[id] + 1; }); });
       rows = ms.map(function (m) { return { m: m, key: pts[m.id], rank: 0 }; }).sort(function (a, b) { return b.key - a.key || (a.m.name < b.m.name ? -1 : 1); });
       rows.forEach(function (r) { r.rank = 1 + rows.filter(function (o) { return o.key > r.key; }).length; });
     } else {
@@ -174,9 +184,10 @@
     }
     rows.forEach(function (r) {
       var s = r.m.s, v = r.key;
-      if (cat === "all") { r.text = r.key + " pts"; r.sub = plural(val("w", s, mon, prev), "workout", "workouts") + " · " + val("st", s, mon, prev) + "-week streak" + " · " + plural(s.pr, "PR", "PRs"); }
+      if (cat === "all") { r.text = r.key + " pts"; r.sub = plural(val("w", s, mon, prev), "workout", "workouts") + " · " + val("st", s, mon, prev) + "-week streak" + " · " + plural(s.pr, "PR", "PRs") + (s.md ? " · " + plural(s.md, "medal", "medals") : ""); }
       else if (cat === "w") { r.text = String(v); r.sub = s.wk === mon && s.p ? "of " + s.p + " planned" : s.wk === mon ? "" : "No update this week"; }
       else if (cat === "st") { r.text = plural(v, "week", "weeks"); r.sub = ""; }
+      else if (cat === "md") { r.text = plural(v, "medal", "medals"); r.sub = medalMonths(s); }
       else if (cat === "pr") { r.text = String(v); r.sub = "in the last 30 days"; }
       else if (cat === "sg") { r.text = v === null ? "–" : pct(v); r.sub = v === null ? "Needs lifts logged on 2 days" : "since first logged"; }
       else { r.text = v === null ? "–" : pct(v); r.sub = v === null ? "Not sharing" : "last 30 days"; }
@@ -190,7 +201,7 @@
 
   /* ---------- Home card ---------- */
   function homeCard() {
-    if (!C) return '<section class="card stack" aria-label="Group challenge"><div><h2 class="h2">Group challenge</h2><p class="hint">Compete with friends on workouts, streaks, PRs, strength and weight loss.</p></div><button type="button" class="btn primary" data-act="c-open">Set up a group</button></section>';
+    if (!C) return '<section class="card stack" aria-label="Group challenge"><div><h2 class="h2">Group challenge</h2><p class="hint">Compete with friends on workouts, streaks, medals, PRs, strength and weight loss.</p></div><button type="button" class="btn primary" data-act="c-open">Set up a group</button></section>';
     if (Date.now() - R.at > 45000 && !R.pulling) pull();
     var rows = standings("all"), me = rows.filter(function (r) { return r.m.you; })[0];
     var h = '<section class="card stack" aria-label="Group challenge"><div class="row-between"><div><h2 class="h2">' + esc(C.group || "Group challenge") + '</h2>' +
@@ -205,14 +216,14 @@
   function field(id, label, value, extra) { return '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" ' + (extra || 'type="text"') + ' value="' + esc(value) + '"></div>'; }
   function head() { return '<button type="button" class="link back-link" data-act="c-back">‹ Home</button><div><h1 class="h1">Outwork<em class="hl-w">your crew.</em></h1></div>'; }
   function joinCard(p) {
-    return '<section class="card stack"><h2 class="h2">Join ' + esc(p.group) + '?</h2><p style="margin:0">You will share these training numbers with the group: workouts this week, streak, PRs and strength gain. You can also share weight change as a percent, never your actual weight. Meals and photos stay on your phone.</p>' +
+    return '<section class="card stack"><h2 class="h2">Join ' + esc(p.group) + '?</h2><p style="margin:0">You will share these training numbers with the group: workouts this week, streak, monthly medals, PRs and strength gain. You can also share weight change as a percent, never your actual weight. Meals and photos stay on your phone.</p>' +
       field("cgName", "Your name on the leaderboard", R.d.name, 'type="text" maxlength="24" autocomplete="nickname" placeholder="First name or nickname"') +
       (R.err ? '<div class="err">' + esc(R.err) + '</div>' : '') +
       '<div class="btn-row"><button type="button" class="btn primary" data-act="c-join"' + (R.busy ? ' disabled' : '') + '>' + (R.busy ? 'Joining…' : 'Join group') + '</button><button type="button" class="btn" data-act="c-cancel">Not now</button></div>' +
       (C ? '<p class="fine">You are in ' + esc(C.group) + ' now. Joining this one leaves that group on this phone.</p>' : '') + '</section>';
   }
   function setupView() {
-    var h = '<section class="card stack"><h2 class="h2">Train against friends</h2><p style="margin:0">Everyone in your group appears on one leaderboard that updates by itself. Rankings cover workouts, streaks, PRs, strength gain and weight change.</p>' +
+    var h = '<section class="card stack"><h2 class="h2">Train against friends</h2><p style="margin:0">Everyone in your group appears on one leaderboard that updates by itself. Rankings cover workouts, streaks, medals, PRs, strength gain and weight change.</p>' +
       '<p class="hint">Only counts are shared. Meals, photos and your real body weight never leave your phone.</p>';
     if (!R.form) h += '<div class="btn-row"><button type="button" class="btn primary" data-act="c-form" data-f="start">Start a group</button><button type="button" class="btn" data-act="c-form" data-f="join">Join with a link</button></div>';
     h += '</section>';
@@ -244,7 +255,7 @@
       '<div class="field"><label for="cgLink" class="sr">Invite link</label><input id="cgLink" type="text" readonly value="' + esc(inviteLink()) + '"></div>' +
       '<p class="fine">If a friend uses the app from their home screen, they should copy this link, open the app, and choose Join with a link.</p></section>';
     h += '<section class="card stack"><h2 class="h2">What you share</h2>' + field("cgRename", "Your name on the leaderboard", C.name, 'type="text" maxlength="24" autocomplete="nickname"') +
-      '<ul class="tips"><li>Workouts finished this week, your weekly streak and PRs set in 30 days</li><li>How much your lifts have gone up, as a percent</li>' + (C.shareWeight ? '<li>Your weight change over 30 days, as a percent only</li>' : '') + '</ul>' +
+      '<ul class="tips"><li>Workouts finished this week, your weekly streak and PRs set in 30 days</li><li>Which months you earned a consistency medal</li><li>How much your lifts have gone up, as a percent</li>' + (C.shareWeight ? '<li>Your weight change over 30 days, as a percent only</li>' : '') + '</ul>' +
       '<button type="button" class="chip" data-act="c-weight" aria-pressed="' + C.shareWeight + '" style="align-self:flex-start">' + (C.shareWeight ? 'Sharing weight change' : 'Share my weight change') + '</button>' +
       '<p class="fine">Your actual weight, meals and photos are never shared.</p>' +
       (R.leave ? '<div class="btn-row"><button type="button" class="btn" data-act="c-leave-yes">Yes, leave the group</button><button type="button" class="btn light" data-act="c-leave-no">Stay</button></div>'

@@ -213,6 +213,7 @@
     var h = '<div><h1 class="h1"><span class="hl-w">Work hard.</span><em class="hl-b">Play hard.</em></h1><p class="lede">' + d + '. Put in the work, then earn the fun.</p></div>';
     h += weekCard();
     h += ctx.PLAY ? ctx.PLAY.card() : "";
+    h += ctx.MEDALS ? ctx.MEDALS.card() : "";
     h += ctx.COMPETE ? ctx.COMPETE.homeCard() : "";
     h += prCard() + trainCard() + eatCard() + weightCard();
     h += '<p class="fine">Saved only on this phone, apart from the group scores you choose to share. General fitness information, not medical advice.</p>';

@@ -86,3 +86,13 @@
 .rw-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--hair)}
 .rw-list li:first-child{border-top:0}
 .rw-list li span{min-width:0;overflow-wrap:anywhere}
+/* monthly medals */
+.pips{display:flex;gap:5px}
+.pips i{flex:1;height:12px;border-radius:6px;background:var(--track)}
+.pips i.on{background:var(--accent)}
+.medals{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
+.md{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}
+.md .medal{width:64px;height:82px;max-width:100%;display:block}
+.md.ghost .medal{opacity:.35;filter:grayscale(.7)}
+.md-cap{font-size:12px;font-weight:600;color:var(--ink-2);overflow-wrap:anywhere}
+.count b.g{color:var(--accent-text)}

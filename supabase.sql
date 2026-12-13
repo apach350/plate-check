@@ -6,7 +6,7 @@
 --   * The app can only call the four pc_* functions below.
 --   * A group is found by its long random code, so only people with the invite link can see it.
 --   * Each member row has a secret that only that phone knows, so nobody can overwrite someone else's scores.
---   * Only counts are stored: name, workouts, streak, PRs, strength gain and (optional) weight change percent.
+--   * Only counts are stored: name, workouts, streak, medal months, PRs, strength gain and (optional) weight change percent.
 
 create table if not exists public.pc_groups (
   code       text primary key check (code ~ '^[A-Z0-9]{8,32}$'),
