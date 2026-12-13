@@ -49,8 +49,14 @@
       var toward = first.kg > W.goalKg ? last.kg > W.goalKg : last.kg < W.goalKg;
       rows += '<div class="nrow"><span>Goal ' + show(W.goalKg) + ' ' + W.unit + '</span><b>' + (toward ? show(Math.abs(last.kg - W.goalKg)) + ' ' + W.unit + ' to go' : 'Goal reached') + '</b></div>';
     }
-    return '<section class="label" aria-label="Current weight"><div class="label-top"><span class="label-title">Current</span><span class="label-note">' + pretty(last.day, true) + '</span></div><div class="thick"></div>' +
-      '<div class="hero"><span class="hero-n">' + show(last.kg) + '</span><span class="hero-u">' + W.unit + '</span></div>' + (rows ? '<div class="mid"></div>' + rows : '') + '</section>';
+    var rg = "";
+    if (W.goalKg) {
+      var span = first.kg - W.goalKg, prog = Math.abs(span) < 0.05 ? 100 : (first.kg - last.kg) / span * 100;
+      prog = ctx.clamp(prog, 0, 100);
+      rg = ctx.ring(prog, 104, 11, "var(--good)", '<span class="ring-n" style="font-size:24px">' + Math.round(prog) + '%</span><span class="ring-u">to goal</span>', Math.round(prog) + ' percent of the way to your goal');
+    }
+    return '<section class="label" aria-label="Current weight"><div class="label-top"><span class="label-title">Current</span><span class="label-note">' + pretty(last.day, true) + '</span></div>' +
+      '<div class="ringrow"><div class="ringside"><div class="hero"><span class="hero-n">' + show(last.kg) + '</span><span class="hero-u">' + W.unit + '</span></div></div>' + rg + '</div>' + (rows ? '<div class="mid"></div>' + rows : '') + '</section>';
   }
 
   function chart() {
@@ -73,8 +79,10 @@
     for (v = yMin; v <= yMax + 1e-9; v += step) g += '<line class="grid" x1="' + L + '" x2="' + (Wd - Rr) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 6) + '" y="' + (y(v) + 3) + '" text-anchor="end">' + v.toFixed(step < 1 ? 1 : 0) + '</text>';
     var pts = list.map(function (e) { return [x(dayNum(e.day)), y(disp(e.kg)), e]; });
     var path = pts.map(function (p, j) { return (j ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1); }).join("");
+    var base = T + ph, area = path + "L" + pts[pts.length - 1][0].toFixed(1) + "," + base + "L" + pts[0][0].toFixed(1) + "," + base + "Z";
+    var defs = '<defs><linearGradient id="wfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--good);stop-opacity:.4"/><stop offset="1" style="stop-color:var(--good);stop-opacity:0"/></linearGradient></defs>';
     var dots = "";
-    if (pts.length <= 45) pts.slice(0, -1).forEach(function (p) { dots += '<circle class="pt" cx="' + p[0] + '" cy="' + p[1] + '" r="4"><title>' + pretty(p[2].day) + ': ' + show(p[2].kg) + ' ' + W.unit + '</title></circle>'; });
+    if (pts.length <= 45) pts.slice(0, -1).forEach(function (p) { dots += '<circle class="pt" cx="' + p[0] + '" cy="' + p[1] + '" r="3.5"><title>' + pretty(p[2].day) + ': ' + show(p[2].kg) + ' ' + W.unit + '</title></circle>'; });
     var ep = pts[pts.length - 1], anchor = ep[0] > Wd - 60 ? "end" : "middle";
     var endDot = '<circle class="pt" cx="' + ep[0] + '" cy="' + ep[1] + '" r="5"><title>' + pretty(ep[2].day) + ': ' + show(ep[2].kg) + ' ' + W.unit + '</title></circle>' +
       '<text class="sel halo" x="' + (anchor === "end" ? ep[0] + 4 : ep[0]) + '" y="' + (ep[1] - 10) + '" text-anchor="' + anchor + '">' + show(ep[2].kg) + '</text>';
@@ -83,7 +91,7 @@
     var xl = list.length > 1
       ? '<text x="' + L + '" y="' + (H - 8) + '">' + pretty(list[0].day) + '</text><text x="' + (Wd - Rr) + '" y="' + (H - 8) + '" text-anchor="end">' + pretty(list[list.length - 1].day) + '</text>'
       : '<text x="' + ep[0] + '" y="' + (H - 8) + '" text-anchor="middle">' + pretty(list[0].day) + '</text>';
-    return '<svg class="chart" viewBox="0 0 ' + Wd + ' ' + H + '" role="img" aria-label="Weight in ' + W.unit + ' from ' + show(list[0].kg) + ' to ' + show(list[list.length - 1].kg) + '">' + g + gl + '<path class="ln" d="' + path + '"/>' + dots + endDot + xl + '</svg>';
+    return '<svg class="chart" viewBox="0 0 ' + Wd + ' ' + H + '" role="img" aria-label="Weight in ' + W.unit + ' from ' + show(list[0].kg) + ' to ' + show(list[list.length - 1].kg) + '">' + defs + g + gl + '<path class="ar" d="' + area + '" style="fill:url(#wfill)"/><path class="ln" d="' + path + '"/>' + dots + endDot + xl + '</svg>';
   }
 
   function history() {
@@ -100,7 +108,7 @@
 
   function render(el) {
     var t = todayKey(), e = W.entries, last = e[e.length - 1], h = "";
-    h += '<div><h1 class="h1">Weight</h1><p class="lede">Log it whenever you weigh in. The trend matters more than any single day.</p></div>';
+    h += '<div><h1 class="h1">Watch the<em class="hl-g">trend, not the day.</em></h1><p class="lede">Log it whenever you weigh in. The trend matters more than any single day.</p></div>';
     h += '<section class="card stack"><h2 class="h2">Log your weight</h2><div class="row2"><div class="field"><label for="wIn">Weight (' + W.unit + ')</label>' +
       '<input id="wIn" type="number" inputmode="decimal" step="0.1" min="0" placeholder="' + (last ? show(last.kg) : (W.unit === "lb" ? "e.g. 180.0" : "e.g. 80.0")) + '" value="' + esc(R.draft) + '"></div>' +
       '<div class="field"><label for="wDate">Date</label><input id="wDate" type="date" max="' + t + '" value="' + (R.date || t) + '"></div></div>' +

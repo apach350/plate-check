@@ -75,21 +75,20 @@
     if (R.edit && R.edit.day === i && R.edit.ex === j) return exForm(x);
     var sw = R.swap && R.swap.day === i && R.swap.ex === j ? R.swap : null;
     var line = x.sets + ' × ' + esc(x.reps) + (x.load ? ' @ ' + esc(x.load) : '') + (x.rest ? ' · rest ' + esc(x.rest) : '');
-    return '<div class="ex"><div><div class="nm">' + esc(x.name) + '</div><div class="dt">' + line + '</div>' + (x.notes ? '<div class="dt">' + esc(x.notes) + '</div>' : '') + '</div>' +
+    return '<div class="ex"><span class="ex-ic" aria-hidden="true">' + I.dumb + '</span><div class="ex-m"><div class="nm">' + esc(x.name) + '</div><div class="dt">' + line + '</div>' + (x.notes ? '<div class="dt">' + esc(x.notes) + '</div>' : '') + '</div>' +
       '<div class="ex-act"><button type="button" class="link" data-act="t-ex-edit" data-d="' + i + '" data-e="' + j + '">Edit</button><button type="button" class="link" data-act="t-ex-swap" data-d="' + i + '" data-e="' + j + '">Swap</button></div>' +
       (sw ? '<div class="ex-wide">' + swapArea(sw) + '</div>' : '') + '</div>';
   }
   function dayCard(i, d) {
-    var h = '<section class="card"><div class="row-between"><h2 class="h2">' + esc(d.title) + '</h2><span class="tag">' + esc(typeName(d.type)) + '</span></div><p class="hint">' + DAY_LONG[i] + (d.type === "rest" ? '' : ' · about ' + d.minutes + ' min') + '</p>';
+    var h = '<section class="card daycard"><div class="row-between"><h2 class="h2 big">' + esc(d.title) + '</h2><span class="tag">' + esc(typeName(d.type)) + '</span></div><p class="hint metaline">' + (d.type === "rest" ? '' : I.clock + ' ') + DAY_LONG[i] + (d.type === "rest" ? '' : ' · about ' + d.minutes + ' min') + '</p>';
     if (d.type === "rest") return h + '<p style="margin:8px 0 0">' + esc(d.note || "Recovery is part of the plan. An easy walk or some stretching is plenty.") + '</p></section>';
     if (d.warmup) h += '<div class="block"><b>Warm-up</b>' + esc(d.warmup) + '</div>';
     h += d.exercises.map(function (x, j) { return exRow(i, j, x); }).join("");
     h += '<button type="button" class="link" data-act="t-ex-add" data-d="' + i + '" style="margin-top:6px">Add an exercise</button>';
     if (d.cooldown) h += '<div class="block"><b>Cool-down</b>' + esc(d.cooldown) + '</div>';
     var future = TR.dateFor(i) > TR.todayKey(), dn = TR.done(i);
-    return h + '<div class="btn-row" style="margin-top:12px">' + (future ? '<button type="button" class="btn" disabled>Scheduled for ' + DAYS[i] + '</button>' :
-      '<button type="button" class="btn' + (dn ? '' : ' primary') + '" data-act="t-done" data-i="' + i + '">' + (dn ? 'Done. Tap to undo' : 'Mark workout done') + '</button>') +
-      '<button type="button" class="btn" data-act="t-redo" data-i="' + i + '" ' + (R.building ? 'disabled' : '') + '>Redo this day</button></div></section>';
+    return h + '<div class="btn-row" style="margin-top:14px"><button type="button" class="btn light" data-act="t-redo" data-i="' + i + '" ' + (R.building ? 'disabled' : '') + '>Redo this day</button>' + (future ? '<button type="button" class="btn" disabled>Scheduled for ' + DAYS[i] + '</button>' :
+      '<button type="button" class="btn' + (dn ? '' : ' primary') + '" data-act="t-done" data-i="' + i + '">' + (dn ? 'Done. Tap to undo' : 'Mark workout done') + '</button>') + '</div></section>';
   }
   function weekView() {
     var c = T.chosen, st = TR.weekStats(), sel = R.sel, h = "";
@@ -101,9 +100,9 @@
         '<button type="button" class="btn" data-act="t-opts">Other options</button>' + (c ? '<button type="button" class="btn" data-act="t-build" data-id="' + c.id + '">Rebuild week</button>' : '')) + '</div>' +
       (!R.building && TR.weekHasDays() ? '<button type="button" class="link" data-act="t-sync" style="align-self:flex-start">Use these training days for my meal plans</button>' : '') + '</section>';
     h += '<div class="days" role="group" aria-label="Day of the week">' + DAYS.map(function (dn, i) {
-      var x = T.week[i];
-      return '<button type="button" class="day" data-act="t-sel" data-i="' + i + '" aria-pressed="' + (i === sel) + '"' + (x ? '' : ' disabled') + '>' + dn + '<small>' +
-        (x ? (x.type === "rest" ? "Rest" : TR.done(i) ? "Done" : typeName(x.type).split(" ")[0]) : "…") + '</small></button>';
+      var x = T.week[i], st = x ? (x.type === "rest" ? "rest" : TR.done(i) ? "done" : TR.dateFor(i) === TR.todayKey() ? "now" : "plan") : "";
+      return '<button type="button" class="day" data-act="t-sel" data-i="' + i + '" aria-pressed="' + (i === sel) + '" aria-label="' + DAY_LONG[i] + (x ? ', ' + esc(x.title) : '') + '"' + (x ? '' : ' disabled') + '>' + dn +
+        '<b>' + Number(TR.dateFor(i).slice(8)) + '</b>' + ctx.dc(st) + '</button>';
     }).join("") + '</div>';
     if (R.redo === sel) h += waiting("Rewriting this session");
     else if (d) h += dayCard(sel, d);
@@ -117,7 +116,7 @@
     return intro();
   }
   function render(el) {
-    el.innerHTML = '<div><h1 class="h1">Train</h1><p class="lede">Tell me what you have and when you can train. I\'ll build the plan, and you can change anything in it.</p></div>' +
+    el.innerHTML = '<div><h1 class="h1">Train with<em class="hl-o">what you own.</em></h1><p class="lede">Tell me what you have and when you can train. I\'ll build the plan, and you can change anything in it.</p></div>' +
       equipCard() + prefsCard() + planArea() + (R.err ? '<div class="err">' + esc(R.err) + '</div>' : '') +
       '<p class="fine">General fitness guidance, not medical advice. Stop if something hurts, and check with your doctor before starting a new program if you have a health condition.</p>';
   }
@@ -125,7 +124,7 @@
     if (k !== TR.todayKey() || !TR.weekHasDays()) return "";
     var i = ctx.dow(new Date()), d = T.week[i]; if (!d) return "";
     if (d.type === "rest") return '<section class="card"><p class="eyebrow">Today\'s workout</p><h2 class="h2">Rest day</h2><p class="hint" style="margin:4px 0 0">' + esc(d.note || "Recovery is part of the plan. An easy walk or some stretching is plenty.") + '</p></section>';
-    return '<section class="card stack"><div class="row-between"><div><p class="eyebrow">Today\'s workout</p><h2 class="h2">' + esc(d.title) + '</h2></div>' +
+    return '<section class="card stack"><div class="row-between"><div class="row-gap"><span class="ex-ic ex-ic-lg" aria-hidden="true">' + I.dumb + '</span><div><p class="eyebrow">Today\'s workout</p><h2 class="h2">' + esc(d.title) + '</h2></div></div>' +
       (TR.done(i) ? '<span class="pill pill-good"><i>' + I.check + '</i>Done</span>' : '') + '</div><p class="hint" style="margin:0">' + esc(typeName(d.type)) + ' · about ' + d.minutes + ' min · ' + d.exercises.length + ' exercises</p>' +
       '<button type="button" class="btn primary" data-act="t-open-today">Open workout</button></section>';
   }
@@ -188,5 +187,5 @@
     toast(n ? "Added " + n + (n === 1 ? " item" : " items") + " to your equipment" : "Those were already on your list"); draw();
   });
 
-  return { tab: "train", render: render, todayCard: todayCard };
+  return { tab: "train", render: render, todayCard: todayCard, dayInfo: function (k) { return { done: !!T.done[k] }; } };
 });

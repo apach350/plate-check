@@ -41,7 +41,21 @@ var I={
   plate:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg>',
   cam:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'
 };
+I.dumb='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>';
+I.moon='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+I.clock='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
 var RI={good:I.check,okay:I.dash,limit:I.bang};
+function ring(pct,size,sw,color,inner,label){
+  var r=(size-sw)/2,c=2*Math.PI*r,p=clamp(num(pct),0,100)/100,m=size/2;
+  return '<div class="ring" style="width:'+size+'px;height:'+size+'px" role="img" aria-label="'+esc(label||"")+'"><svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" aria-hidden="true">'+
+    '<circle class="trk" cx="'+m+'" cy="'+m+'" r="'+r+'" stroke-width="'+sw+'"/>'+
+    (p>0?'<circle class="arc" cx="'+m+'" cy="'+m+'" r="'+r+'" stroke-width="'+sw+'" style="stroke:'+color+'" stroke-dasharray="'+(c*p).toFixed(2)+' '+c.toFixed(2)+'"/>':'')+
+    '</svg><div class="ring-c">'+inner+'</div></div>';
+}
+function dc(state){
+  var g=state==="rest"?I.moon:state==="done"?I.check:(state==="plan"||state==="now")?I.dumb:"";
+  return '<span class="dc '+(state||"none")+'" aria-hidden="true">'+g+'</span>';
+}
 var pill=function(r){r=RATE_LABEL[r]?r:"okay";return '<span class="pill pill-'+r+'"><i>'+RI[r]+'</i>'+RATE_LABEL[r]+'</span>';};
 
 /* ---------- state ---------- */
@@ -178,7 +192,7 @@ function weekBlock(){
     days.push({k:k,d:d,cal:Math.round(sumMeals(ms).cal),n:ms.length});}
   var maxCal=Math.max.apply(null,days.map(function(x){return x.cal;}).concat([0]));
   var raw=Math.max(target*1.15,maxCal*1.08),step=raw<=3000?500:1000,yMax=Math.ceil(raw/step)*step;
-  var W=320,H=158,L=38,R=8,T=16,B=24,pw=W-L-R,ph=H-T-B,slot=pw/7,bw=22;
+  var W=320,H=158,L=38,R=8,T=16,B=24,pw=W-L-R,ph=H-T-B,slot=pw/7,bw=26;
   var y=function(v){return T+ph-v/yMax*ph;};
   var g="",v;
   for(v=0;v<=yMax;v+=step){g+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(L-6)+'" y="'+(y(v)+3)+'" text-anchor="end">'+fmt(v)+'</text>';}
@@ -187,19 +201,19 @@ function weekBlock(){
     var cx=L+j*slot+slot/2,bx=cx-bw/2,sel=x.k===S.date,lab=DAYS[dow(x.d)];
     var full=x.d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})+": "+(x.n?fmt(x.cal)+" calories":"nothing logged");
     var shape="";
-    if(x.cal>0){var by=y(x.cal),h=T+ph-by,r=Math.min(4,h);
-      shape=h<=4?'<rect class="bar" x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+h+'"/>':
-        '<path class="bar" d="M'+bx+','+(T+ph)+'V'+(by+r)+'Q'+bx+','+by+' '+(bx+r)+','+by+'H'+(bx+bw-r)+'Q'+(bx+bw)+','+by+' '+(bx+bw)+','+(by+r)+'V'+(T+ph)+'Z"/>';
-      if(sel)shape+='<text class="sel" x="'+cx+'" y="'+Math.max(10,by-4)+'" text-anchor="middle">'+fmt(x.cal)+'</text>';}
+    if(x.cal>0){var by=y(x.cal),h=T+ph-by,r=Math.min(7,h);
+      shape=h<=4?'<rect class="bar'+(sel?' on':'')+'" x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+h+'"/>':
+        '<path class="bar'+(sel?' on':'')+'" d="M'+bx+','+(T+ph)+'V'+(by+r)+'Q'+bx+','+by+' '+(bx+r)+','+by+'H'+(bx+bw-r)+'Q'+(bx+bw)+','+by+' '+(bx+bw)+','+(by+r)+'V'+(T+ph)+'Z"/>';
+      if(sel)shape+='<text class="sel halo" x="'+cx+'" y="'+Math.max(10,by-4)+'" text-anchor="middle">'+fmt(x.cal)+'</text>';}
     bars+='<g role="button" tabindex="0" data-act="pick-day" data-day="'+x.k+'" aria-label="'+esc(full)+'"><title>'+esc(full)+'</title><rect class="hit" x="'+(cx-slot/2)+'" y="'+T+'" width="'+slot+'" height="'+(ph+B)+'"/>'+shape+
       '<text class="'+(sel?'sel':'')+'" x="'+cx+'" y="'+(H-8)+'" text-anchor="middle">'+lab+'</text></g>';
   });
   var ty=y(target);
-  var tl='<line class="tgt" x1="'+L+'" x2="'+(W-R)+'" y1="'+ty+'" y2="'+ty+'"/><text class="halo" x="'+(W-R)+'" y="'+(ty-5)+'" text-anchor="end">Target '+fmt(target)+'</text>';
+  var tl='<line class="tgt" x1="'+L+'" x2="'+(W-R)+'" y1="'+ty+'" y2="'+ty+'"/><text class="halo" x="'+(L+6)+'" y="'+(ty-5)+'" text-anchor="start">Target '+fmt(target)+'</text>';
   var logged=days.filter(function(x){return x.n>0;}),avg=logged.length?Math.round(logged.reduce(function(s,x){return s+x.cal;},0)/logged.length):0;
   var rows=days.map(function(x){return '<tr><td>'+esc(x.d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}))+'</td><td>'+x.n+'</td><td>'+(x.n?fmt(x.cal):"—")+'</td></tr>';}).join("");
   return '<section class="card stack"><div><h2 class="h2">Last 7 days</h2><p class="hint">'+(logged.length?'Average '+fmt(avg)+' kcal across '+logged.length+' logged '+(logged.length===1?'day':'days')+'. Tap a bar to open that day.':'Your daily calories show up here once you log meals.')+'</p></div>'+
-    '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Calories per day for the last 7 days">'+g+bars+tl+'</svg>'+
+    '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Calories per day for the last 7 days">'+g+tl+bars+'</svg>'+
     '<details><summary>View as table</summary><table><thead><tr><th>Day</th><th>Meals</th><th>Calories</th></tr></thead><tbody>'+rows+'</tbody></table></details></section>';
 }
 
@@ -215,7 +229,18 @@ function exampleCard(){
     '<div class="row-between"><div><h3 class="h3">Chicken burrito bowl</h3><span class="meta">What a snap gives you</span></div><b style="font-size:20px">640 kcal</b></div>'+
     pill("good")+'<p style="margin:0">Lean protein and plenty of fiber. Sodium runs a bit high from the sauces.</p>'+
     '<div class="swp"><div><span class="arrow">White rice → brown rice or cauliflower rice</span><br><span class="why">Slower energy release, about 60 fewer calories.</span></div></div>'+
-    '<p class="hint">Tap <b>Snap a meal</b> to log your first one.</p></section>';
+    '<p class="hint">Tap the camera button to log your first one.</p></section>';
+}
+function modDay(k){var r={};MODS.forEach(function(m){if(m&&m.dayInfo){try{Object.assign(r,m.dayInfo(k)||{});}catch(e){}}});return r;}
+function weekStrip(){
+  var mon=addDays(S.date,-dow(keyDate(S.date))),today=dayKey(Date.now()),P=S.profile,h="";
+  var hasSched=P.schedule.some(function(x){return x!=="rest";});
+  for(var i=0;i<7;i++){
+    var k=addDays(mon,i),dt=keyDate(k),sch=P.schedule[i],train=!!sch&&sch!=="rest",fut=k>today,n=mealsFor(k).length;
+    var st=modDay(k).done?"done":(train?(k===today?"now":"plan"):(hasSched?"rest":""));
+    h+='<button type="button" class="day" data-act="pick-day" data-day="'+k+'" aria-pressed="'+(k===S.date)+'" aria-label="'+esc(dt.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})+(n?", "+n+(n===1?" meal":" meals")+" logged":"")+(train?", "+(labelOf(WORKOUTS,sch)||"workout"):""))+'"'+(fut?' disabled':'')+'>'+DAYS[i]+'<b>'+dt.getDate()+'</b>'+dc(st)+'<i class="ml'+(n?' on':'')+'"></i></button>';
+  }
+  return '<div class="days" role="group" aria-label="This week">'+h+'</div>';
 }
 function modCards(){var h="";MODS.forEach(function(m){if(m&&m.todayCard){try{h+=m.todayCard(S.date)||"";}catch(e){}}});return h;}
 function renderToday(){
@@ -227,11 +252,11 @@ function renderToday(){
   var h='<div class="datebar"><div><h1 class="h1">'+(isToday?"Today":esc(d.toLocaleDateString("en-US",{weekday:"long"})))+'</h1><p class="sub">'+esc(sub)+'</p></div>'+
     '<div class="datebtns"><button type="button" class="icon-btn" data-act="day-prev" aria-label="Previous day">'+I.prev+'</button>'+
     '<button type="button" class="icon-btn" data-act="day-next" aria-label="Next day"'+(isToday?' disabled':'')+'>'+I.next+'</button></div></div>';
+  h+=weekStrip();
   if(!isToday)h+='<button type="button" class="link" data-act="day-today" style="align-self:flex-start">Back to today</button>';
   h+='<section class="label" aria-label="Totals"><div class="label-top"><span class="label-title">Totals</span><span class="label-note">'+ms.length+(ms.length===1?' meal':' meals')+' logged</span></div><div class="thick"></div>'+
-    '<div class="hero"><span class="hero-n">'+fmt(t.cal)+'</span><span class="hero-u">kcal</span></div>'+
-    '<div class="meter" role="img" aria-label="'+fmt(t.cal)+' of '+fmt(target)+' calories"><i class="'+(over?'over':'')+'" style="width:'+pct+'%"></i></div>'+
-    '<p class="meter-cap">'+(over?fmt(-rem)+' over your '+fmt(target)+' target':fmt(rem)+' left of '+fmt(target))+'</p><div class="mid"></div>'+
+    '<div class="ringrow">'+ring(pct,132,13,over?"var(--warn)":"var(--s1)",'<span class="hero-n">'+fmt(t.cal)+'</span><span class="ring-u">kcal</span>',fmt(t.cal)+' of '+fmt(target)+' calories')+
+    '<div class="ringside"><p class="side-n">'+fmt(Math.abs(rem))+'</p><p class="side-l">'+(over?'kcal over your target':'kcal left today')+'</p><p class="side-l">Target '+fmt(target)+'</p></div></div><div class="mid"></div>'+
     shareBlock(t)+'<div class="thin"></div>'+nutriRows(t)+'<p class="fine">* Percent of a daily reference for a 2,000-calorie diet.</p></section>';
   if(S.caps.images)h+='<div class="btn-row"><button type="button" class="btn" data-act="upload">Upload a photo</button><button type="button" class="btn" data-act="type-meal">Type a meal instead</button></div>';
   else h+='<div class="btn-row"><button type="button" class="btn" data-act="type-meal">Type a meal</button></div>';
@@ -262,14 +287,14 @@ function keyCard(){
 function renderSetup(){
   var el=$("#view-setup"),P=S.profile;
   if(S.profileState!=="ready"){
-    el.innerHTML='<h1 class="h1">Your setup</h1>'+(S.profileState==="loading"?
+    el.innerHTML='<h1 class="h1">Make it<em class="hl-b">yours.</em></h1>'+(S.profileState==="loading"?
       '<section class="card stack"><p class="hint">'+(S.caps.slow?'Taking longer than usual to connect…':'Loading your saved setup…')+'</p><span class="skel" style="width:70%"></span><span class="skel" style="width:90%"></span></section>':
       '<section class="card stack"><p style="margin:0">Couldn\'t confirm your saved setup, so editing is paused to avoid overwriting it.</p><button type="button" class="btn primary" data-act="retry-profile">Try again</button></section>');
     return;
   }
   var sched=DAYS.map(function(dn,i){return '<div class="sched"><label class="lbl" for="sc'+i+'">'+dn+'</label><select id="sc'+i+'" data-sched="'+i+'">'+
     WORKOUTS.map(function(w){return '<option value="'+w[0]+'"'+(P.schedule[i]===w[0]?' selected':'')+'>'+esc(w[1])+'</option>';}).join("")+'</select></div>';}).join("");
-  el.innerHTML='<div><h1 class="h1">Your setup</h1><p class="lede">The more this knows about your day, the better the ratings and meal plans fit.</p></div>'+keyCard()+
+  el.innerHTML='<div><h1 class="h1">Make it<em class="hl-b">yours.</em></h1><p class="lede">The more this knows about your day, the better the ratings and meal plans fit.</p></div>'+keyCard()+
     '<section class="card stack"><h2 class="h2">Goal</h2>'+chipGroup("goal",GOALS)+
     '<div class="field"><label for="kcal">Daily calorie target</label><input id="kcal" type="number" inputmode="numeric" min="500" max="10000" step="50" value="'+esc(P.kcal)+'"><p class="hint">2,000 is the usual reference. Use the number your doctor or dietitian gave you, if you have one.</p></div></section>'+
     '<section class="card stack"><h2 class="h2">Your work</h2><p class="hint">What a typical workday asks of your body.</p>'+chipGroup("work",WORK_TYPES)+'</section>'+
@@ -342,7 +367,9 @@ function closeSheet(){var sh=S.sheet;if(sh&&sh.ctl&&sh.stage==="analyzing")sh.ct
 function resultBody(sh){
   var a=sh.result,img=sh.photo?sh.photo.preview:safeImg(a.thumb),h="";
   if(img)h+='<img class="photo" alt="Your meal" src="'+img+'" style="'+(sh.photo?'':'max-height:150px')+'">';
-  h+='<div class="row-between">'+pill(a.rating)+'<span class="score">'+a.score+' out of 10 for your goal</span></div><p class="verdict">'+esc(a.verdict||"")+'</p>';
+  var rc=a.rating==="good"?"var(--good)":a.rating==="okay"?"var(--warn)":"var(--bad)";
+  h+='<div class="scorebox">'+ring(a.score*10,88,10,rc,'<span class="ring-n" style="font-size:28px">'+a.score+'</span><span class="ring-u">of 10</span>',a.score+' out of 10 for your goal')+
+    '<div class="stack" style="gap:8px;align-items:flex-start">'+pill(a.rating)+'<span class="score">for your goal</span></div></div><p class="verdict">'+esc(a.verdict||"")+'</p>';
   h+='<section class="label" aria-label="Estimated nutrition"><div class="label-top"><span class="label-title">This meal</span><span class="label-note">Estimated from your '+(sh.photo||a.thumb?'photo':'description')+'</span></div><div class="thick"></div>'+
     '<div class="hero"><span class="hero-n">'+fmt(a.calories)+'</span><span class="hero-u">kcal</span></div><p class="range">Likely between '+fmt(a.low)+' and '+fmt(a.high)+'</p><div class="mid"></div>'+
     shareBlock(a)+'<div class="thin"></div>'+nutriRows(a)+'<p class="fine">* Percent of a daily reference for a 2,000-calorie diet.</p></section>';
@@ -540,7 +567,7 @@ function weekView(){
     '<div class="btn-row">'+(building?'<button type="button" class="btn" data-act="plan-stop">Stop</button>':
       '<button type="button" class="btn" data-act="plan-view" data-view="options">See other options</button><button type="button" class="btn" data-act="build" data-id="'+esc(c.id)+'">Rebuild week</button>')+'</div></section>';
   h+='<div class="days" role="group" aria-label="Day of the week">'+DAYS.map(function(dn,i){var built=i<days.length;
-    return '<button type="button" class="day" data-act="day-sel" data-i="'+i+'" aria-pressed="'+(i===di)+'"'+(built?'':' disabled')+'>'+dn+'<small>'+esc((labelOf(WORKOUTS,S.profile.schedule[i])||"Rest").split(" ")[0])+'</small></button>';}).join("")+'</div>';
+    return '<button type="button" class="day" data-act="day-sel" data-i="'+i+'" aria-pressed="'+(i===di)+'" aria-label="'+dn+', '+esc(labelOf(WORKOUTS,S.profile.schedule[i])||"Rest")+'"'+(built?'':' disabled')+'>'+dn+dc(built&&S.profile.schedule.some(function(x){return x!=="rest";})?(S.profile.schedule[i]!=="rest"?"plan":"rest"):"")+'</button>';}).join("")+'</div>';
   var d=days[di];
   if(d){var t=dayTot(d);
     h+='<section class="card"><div class="row-between"><h2 class="h2">'+DAY_LONG[di]+'</h2><span class="tag">'+esc(labelOf(WORKOUTS,S.profile.schedule[di])||"Rest")+'</span></div>'+
@@ -554,7 +581,7 @@ function renderPlan(){
   var el=$("#view-plan"),P=S.profile,plan=S.plan;
   var train=P.schedule.map(function(w,i){return w!=="rest"?DAYS[i]+" "+labelOf(WORKOUTS,w):"";}).filter(Boolean);
   var likes=P.likes.concat(P.likesText?[P.likesText]:[]).join(", ");
-  var h='<div><h1 class="h1">Meal plan</h1><p class="lede">Meal plans built around your work, your workouts and the food you like.</p></div>';
+  var h='<div><h1 class="h1">Eat for<em class="hl-b">your week.</em></h1><p class="lede">Meal plans built around your work, your workouts and the food you like.</p></div>';
   h+='<section class="card"><div class="row-between"><h2 class="h2">What I\'m planning around</h2><button type="button" class="link" data-act="tab" data-tab="setup">Edit</button></div>'+
     '<dl class="facts"><div><dt>Workday</dt><dd>'+esc(labelOf(WORK_TYPES,P.work)||"Not set")+'</dd></div><div><dt>Workouts</dt><dd>'+(train.length?esc(train.join(", ")):"None set")+'</dd></div>'+
     '<div><dt>Eating style</dt><dd>'+esc(labelOf(DIETS,P.diet)||"No rules")+'</dd></div><div><dt>Likes</dt><dd>'+esc(likes||"Not set")+'</dd></div><div><dt>Avoid</dt><dd>'+esc(P.avoid||"Nothing listed")+'</dd></div></dl>'+
@@ -622,7 +649,7 @@ document.addEventListener("click",function(e){
     case "set":toggleChip(el);break;
     case "save-key":{var kv=(($("#apiKey")||{}).value||"").trim();
       if(!/^sk-ant-/.test(kv)){toast("That doesn't look like an Anthropic key. It starts with sk-ant-");break;}
-      window.PlateCheckKey.set(kv);renderSetup();toast("Key saved. Tap Today, then Snap a meal.");break;}
+      window.PlateCheckKey.set(kv);renderSetup();toast("Key saved. Tap Today, then the camera button.");break;}
     case "clear-key":window.PlateCheckKey.clear();renderSetup();toast("Key removed from this phone");break;
     case "retry-profile":loadProfile();render();break;
     case "plan-options":if(needSample())planOptions();break;
@@ -668,7 +695,7 @@ async function initCaps(){
 }
 var ctx={S:S,$:$,$$:$$,esc:esc,num:num,fmt:fmt,clamp:clamp,str:str,pad:pad,dayKey:dayKey,keyDate:keyDate,addDays:addDays,dow:dow,
   DAYS:DAYS,DAY_LONG:DAY_LONG,WORKOUTS:WORKOUTS,WORK_TYPES:WORK_TYPES,labelOf:labelOf,toast:toast,lsGet:lsGet,lsSet:lsSet,copyFor:copyFor,
-  render:render,refresh:refresh,needSample:needSample,saveProfileSoon:saveProfileSoon,prepareImage:prepareImage,I:I,safeImg:safeImg,clone:clone,
+  render:render,refresh:refresh,needSample:needSample,saveProfileSoon:saveProfileSoon,prepareImage:prepareImage,I:I,safeImg:safeImg,clone:clone,ring:ring,dc:dc,
   sample:function(){return sample;}};
 MODS=(window.PlateCheckModules||[]).map(function(f){try{return f(ctx);}catch(e){if(window.console)console.error(e);return null;}});
 render();

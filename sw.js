@@ -1,5 +1,5 @@
 /* Keeps the app available offline. Online, it always fetches the newest files first. */
-var CACHE = "plate-check-v2";
+var CACHE = "plate-check-v3";
 var SHELL = ["./", "index.html", "style.css", "features.css", "app.js", "ai.js", "body.js", "train-core.js", "train-ui.js", "scan.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", function (e) {
