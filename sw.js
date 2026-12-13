@@ -1,9 +1,9 @@
-/* Keeps the app available offline. Online, it always fetches the newest files first. */
-var CACHE = "plate-check-v8";
+/* Keeps the app available offline. Online, it always checks the server for the newest files first (cache: no-cache skips the browser's own 10 minute copy), so a fresh push never mixes old and new files. */
+var CACHE = "plate-check-v9";
 var SHELL = ["./", "index.html", "style.css", "features.css", "home.css", "app.js", "ai.js", "body.js", "lifts.js", "train-core.js", "train-ui.js", "scan.js", "play.js", "medals.js", "home.js", "compete.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: "reload" }); })); }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener("activate", function (e) {
@@ -20,7 +20,7 @@ self.addEventListener("fetch", function (e) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   e.respondWith(
-    fetch(req).then(function (res) {
+    fetch(req, { cache: "no-cache" }).then(function (res) {
       if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
       return res;
     }).catch(function () {
