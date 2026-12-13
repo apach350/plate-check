@@ -54,7 +54,7 @@
   function weekCard() {
     var t = todayKey(), mon = monday(), st = TR.weekStats(), has = TR.weekHasDays() && st.total > 0;
     var wm = S.meals.filter(function (m) { return m.day >= mon && m.day <= t; }), good = wm.filter(function (m) { return m.rating === "good"; }).length;
-    var train = has ? tile("var(--orange)", st.done / st.total * 100, st.done + "/" + st.total, "Training", "workouts done") : tile("var(--orange)", 0, "–", "Training", "no plan yet");
+    var train = has ? tile("var(--work)", st.done / st.total * 100, st.done + "/" + st.total, "Training", "workouts done") : tile("var(--work)", 0, "–", "Training", "no plan yet");
     var eat = wm.length ? tile("var(--s1)", good / wm.length * 100, Math.round(good / wm.length * 100) + "%", "Eating", "good choices") : tile("var(--s1)", 0, "–", "Eating", "no meals yet");
     var sd = streakDays(), done = Object.keys(T.done).length;
     return '<section class="card stack" aria-label="This week"><div class="row-between"><div><p class="eyebrow eb-r">Scoreboard</p><h2 class="h2">This week</h2></div><span class="label-note">Mon to Sun</span></div>' +
@@ -210,7 +210,7 @@
   /* ---------- screen ---------- */
   function render(el) {
     var d = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-    var h = '<div><h1 class="h1"><span class="hl-o">Work hard.</span><em class="hl-b">Play hard.</em></h1><p class="lede">' + d + '. Put in the work, then earn the fun.</p></div>';
+    var h = '<div><h1 class="h1"><span class="hl-w">Work hard.</span><em class="hl-b">Play hard.</em></h1><p class="lede">' + d + '. Put in the work, then earn the fun.</p></div>';
     h += weekCard();
     h += ctx.PLAY ? ctx.PLAY.card() : "";
     h += ctx.COMPETE ? ctx.COMPETE.homeCard() : "";

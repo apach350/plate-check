@@ -73,8 +73,8 @@
   function meter(w, unlocked) {
     var n = Math.min(w.total, 7), done = Math.min(w.done, n), seg = "", i;
     for (i = 0; i < n; i++) seg += '<i class="' + (i < done ? 'on' : '') + '"></i>';
-    return '<div class="meter' + (unlocked ? ' open' : '') + '" role="img" aria-label="' + w.done + ' of ' + w.total + ' planned workouts done this week">' +
-      '<div class="meter-seg">' + seg + '</div><span class="meter-end">' + (unlocked ? OPEN : LOCK) + '</span></div>';
+    return '<div class="rmeter' + (unlocked ? ' open' : '') + '" role="img" aria-label="' + w.done + ' of ' + w.total + ' planned workouts done this week">' +
+      '<div class="rmeter-seg">' + seg + '</div><span class="rmeter-end">' + (unlocked ? OPEN : LOCK) + '</span></div>';
   }
   function editor() {
     var list = P.rewards.map(function (r) {

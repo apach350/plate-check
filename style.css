@@ -1,14 +1,15 @@
 html,body{margin:0}
 :root{color-scheme:dark}
 img{max-width:100%}
-/* Layout concept: a dark, phone-first training and food diary. Soft rounded cards on near-black, a floating pill tab bar with a round camera button, score rings, and one blue action color. Green means progress, orange means training. */
+/* Layout concept: a dark, phone-first training and food diary. Soft rounded cards on near-black, a floating pill tab bar with a round camera button, score rings, and a green action color. Green means progress and primary actions, red means work (training), blue means play (food and rewards). */
 :root{
-  --paper:#0B0C0E; --card:#15171A; --card-2:#1F2227; --raise:#2A2E35;
-  --ink:#F3F4F6; --ink-2:#9BA1AA; --hair:#262A30;
-  --accent:#2A72DE; --accent-ink:#FFFFFF; --accent-text:#6CAEFF; --accent-soft:#16253B; --track:#262B33;
-  --s1:#5A9CF5; --s2:#E5783F; --s3:#3FAF6C;
-  --good:#3FAF6C; --good-text:#5FD18A; --good-bg:#10261A;
-  --warn:#F2C14E; --warn-bg:#33290D; --bad:#FF8A7A; --bad-bg:#3A1E19; --orange:#FF9A57; --orange-bg:#35200F;
+  --paper:#090E0B; --card:#111712; --card-2:#1A211C; --raise:#252E28;
+  --ink:#F1F6F3; --ink-2:#98A59D; --hair:#222B25;
+  --accent:#33D17A; --accent-ink:#04130A; --accent-text:#5BE39A; --accent-soft:#0F2A1B; --track:#222B25;
+  --blue-fill:#2F6FE0; --blue-ink:#FFFFFF; --blue-text:#7DB6FF; --blue-bg:#13233B;
+  --s1:#4C9AFF; --s2:#F25555; --s3:#33D17A;
+  --good:#3FBF78; --good-text:#6EE0A0; --good-bg:#0F2A1B;
+  --warn:#F2C14E; --warn-bg:#33290D; --bad:#FF8A7A; --bad-bg:#3A1E19; --work:#FF6B6B; --work-bg:#3A1517;
   --shadow:0 12px 32px -12px rgba(0,0,0,.8);
   --edge:rgba(255,255,255,.06);
   --f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -31,7 +32,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .view{display:flex;flex-direction:column;gap:16px}
 .h1{font:800 36px/1.03 var(--f-head);letter-spacing:-.04em;margin:0;text-wrap:balance}
 .h1 em{display:block;font-style:normal}
-.hl-b{color:var(--accent-text)}.hl-g{color:var(--good-text)}.hl-o{color:var(--orange)}
+.hl-b{color:var(--blue-text)}.hl-g{color:var(--good-text)}.hl-w{color:var(--work)}
 .h2{font:800 18px/1.2 var(--f-head);letter-spacing:-.02em;margin:0}
 .h3{font:800 19px/1.2 var(--f-head);letter-spacing:-.02em;margin:0}
 .lede,.sub{margin:8px 0 0;color:var(--ink-2)}
@@ -99,7 +100,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pill-limit{background:var(--bad-bg)}.pill-limit i{background:var(--bad)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:42px;padding:0 16px;border-radius:21px;border:0;background:var(--raise);font-size:14px;font-weight:500}
-.chip[aria-pressed="true"]{background:#E9EBEE;color:#0B0C0E;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .chip-s{display:inline-block;padding:4px 11px;border-radius:13px;background:var(--card-2);font-size:13px}
 .tag{font-size:12px;font-weight:600;padding:4px 10px;border-radius:11px;background:var(--card-2);color:var(--ink)}
 /* meal list */
@@ -138,7 +139,7 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 .hint{font-size:13px;color:var(--ink-2);margin:0}
 input[type=text],input[type=number],input[type=password],textarea,select{width:100%;min-height:48px;padding:10px 14px;border-radius:16px;border:1.5px solid transparent;background:var(--card-2)}
 input::placeholder,textarea::placeholder{color:#6E747D}
-input:focus,textarea:focus,select:focus{outline:0;border-color:var(--s1)}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--accent)}
 textarea{min-height:92px;resize:vertical}
 .sched{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center}
 .facts{margin:10px 0 0;display:grid;gap:8px}
@@ -164,11 +165,11 @@ textarea{min-height:92px;resize:vertical}
 .dc{width:32px;height:32px;border-radius:50%;background:var(--card-2);display:grid;place-items:center;color:var(--ink-2);flex:none}
 .dc svg{width:15px;height:15px}
 .dc.plan{color:var(--ink)}
-.dc.now{border:2px dashed var(--s1);color:var(--accent-text)}
+.dc.now{border:2px dashed var(--s1);color:var(--blue-text)}
 .dc.done{border:2px solid var(--good);color:var(--good-text);background:var(--good-bg)}
 .dc.rest{border:2px dotted #4A505A}
 .day[aria-pressed="true"] .dc{background:#BFC3CA;color:#1B1E22}
-.day[aria-pressed="true"] .dc.now{border-color:#2A72DE;color:#2A72DE}
+.day[aria-pressed="true"] .dc.now{border-color:#2F6FE0;color:#2F6FE0}
 .day[aria-pressed="true"] .dc.done{border-color:#1F7A47;color:#1F7A47;background:#CFE9D9}
 .day[aria-pressed="true"] .dc.rest{border-color:#8A909A}
 .ml{display:block;width:6px;height:6px;border-radius:50%;background:transparent}

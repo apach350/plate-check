@@ -203,7 +203,7 @@
 
   /* ---------- screen ---------- */
   function field(id, label, value, extra) { return '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" ' + (extra || 'type="text"') + ' value="' + esc(value) + '"></div>'; }
-  function head() { return '<button type="button" class="link back-link" data-act="c-back">‹ Home</button><div><h1 class="h1">Outwork<em class="hl-o">your crew.</em></h1></div>'; }
+  function head() { return '<button type="button" class="link back-link" data-act="c-back">‹ Home</button><div><h1 class="h1">Outwork<em class="hl-w">your crew.</em></h1></div>'; }
   function joinCard(p) {
     return '<section class="card stack"><h2 class="h2">Join ' + esc(p.group) + '?</h2><p style="margin:0">You will share these training numbers with the group: workouts this week, streak, PRs and strength gain. You can also share weight change as a percent, never your actual weight. Meals and photos stay on your phone.</p>' +
       field("cgName", "Your name on the leaderboard", R.d.name, 'type="text" maxlength="24" autocomplete="nickname" placeholder="First name or nickname"') +

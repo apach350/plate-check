@@ -1,6 +1,6 @@
 /* Weight and Train tabs */
 input[type=date]{width:100%;min-height:48px;padding:10px 14px;border-radius:16px;border:1.5px solid transparent;background:var(--card-2);font-family:var(--f-body);color-scheme:dark}
-input[type=date]:focus{outline:0;border-color:var(--s1)}
+input[type=date]:focus{outline:0;border-color:var(--accent)}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .row2>*{min-width:0}
 .inline{display:flex;gap:8px;align-items:stretch}
@@ -26,7 +26,7 @@ input[type=date]:focus{outline:0;border-color:var(--s1)}
 .daycard .big{font-size:22px;letter-spacing:-.03em}
 .metaline{display:flex;align-items:center;gap:6px;margin-top:2px}
 .ex{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--hair)}
-.ex-ic{width:44px;height:44px;border-radius:14px;background:var(--orange-bg);color:var(--orange);display:grid;place-items:center;flex:none}
+.ex-ic{width:44px;height:44px;border-radius:14px;background:var(--work-bg);color:var(--work);display:grid;place-items:center;flex:none}
 .ex-ic svg{width:22px;height:22px}
 .ex-ic-lg{width:48px;height:48px;border-radius:16px}
 .ex-m{min-width:0}
@@ -42,7 +42,7 @@ input[type=date]:focus{outline:0;border-color:var(--s1)}
 .thumbs img{flex:none;width:64px;height:64px;object-fit:cover;border-radius:14px}
 .found{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .found button{width:100%;text-align:left;display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border-radius:18px;border:1.5px solid transparent;background:var(--card)}
-.found button[aria-pressed="true"]{border-color:var(--s1);background:var(--accent-soft)}
+.found button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .found b{display:block;font-weight:600;overflow-wrap:anywhere}
 .found span.m{color:var(--ink-2);font-size:13px}
 .check{width:22px;height:22px;border-radius:7px;border:2px solid #5A6069;display:grid;place-items:center;color:transparent;margin-top:1px}

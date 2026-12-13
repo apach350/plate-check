@@ -294,7 +294,7 @@ function renderSetup(){
   }
   var sched=DAYS.map(function(dn,i){return '<div class="sched"><label class="lbl" for="sc'+i+'">'+dn+'</label><select id="sc'+i+'" data-sched="'+i+'">'+
     WORKOUTS.map(function(w){return '<option value="'+w[0]+'"'+(P.schedule[i]===w[0]?' selected':'')+'>'+esc(w[1])+'</option>';}).join("")+'</select></div>';}).join("");
-  el.innerHTML='<div><h1 class="h1">Dial in<em class="hl-b">your game plan.</em></h1><p class="lede">The more this knows about your day, the better the ratings and meal plans fit.</p></div>'+keyCard()+
+  el.innerHTML='<div><h1 class="h1">Dial in<em class="hl-g">your game plan.</em></h1><p class="lede">The more this knows about your day, the better the ratings and meal plans fit.</p></div>'+keyCard()+
     '<section class="card stack"><h2 class="h2">Goal</h2>'+chipGroup("goal",GOALS)+
     '<div class="field"><label for="kcal">Daily calorie target</label><input id="kcal" type="number" inputmode="numeric" min="500" max="10000" step="50" value="'+esc(P.kcal)+'"><p class="hint">2,000 is the usual reference. Use the number your doctor or dietitian gave you, if you have one.</p></div></section>'+
     '<section class="card stack"><h2 class="h2">Your work</h2><p class="hint">What a typical workday asks of your body.</p>'+chipGroup("work",WORK_TYPES)+'</section>'+
