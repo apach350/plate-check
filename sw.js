@@ -1,5 +1,5 @@
 /* Keeps the app available offline. Online, it always checks the server for the newest files first (cache: no-cache skips the browser's own 10 minute copy), so a fresh push never mixes old and new files. */
-var CACHE = "plate-check-v9";
+var CACHE = "plate-check-v10";
 var SHELL = ["./", "index.html", "style.css", "features.css", "home.css", "app.js", "ai.js", "body.js", "lifts.js", "train-core.js", "train-ui.js", "scan.js", "play.js", "medals.js", "home.js", "compete.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", function (e) {

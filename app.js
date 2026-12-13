@@ -152,15 +152,20 @@ function sumMeals(ms){var t={cal:0,protein:0,carbs:0,fat:0,fiber:0,sugar:0,sodiu
 function defaultMealType(){var h=new Date().getHours();return h<10?"breakfast":h<14?"lunch":h<17?"snack":h<21?"dinner":"snack";}
 var toastTimer=null;
 function toast(msg){var el=$("#toast");el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.hidden=true;},3800);}
+function aiHost(){var K=window.PlateCheckKey;return K?K.info().host:"the AI";}
 function copyFor(code,reason){
+  var host=aiHost(),groq=window.PlateCheckKey&&window.PlateCheckKey.provider()==="groq";
   switch(code){
-    case "no_key":return "Add your Anthropic API key in Setup first.";
-    case "bad_key":return "Anthropic rejected your API key. Check it in Setup and paste it again.";
+    case "no_key":return "Add your "+host+" API key in Setup first.";
+    case "bad_key":return host+" rejected your API key. Check it in Setup and paste it again.";
     case "no_credit":return "Your Anthropic account has no credit left. Add credit in the Anthropic Console, then try again.";
-    case "bad_model":return "The AI model name in ai.js isn't available on your account. Update the names at the top of that file.";
-    case "offline":return "Couldn't reach Anthropic. Check your connection and try again.";
+    case "bad_model":return groq?"Groq doesn't offer the AI model this app asked for any more. The model names are at the top of ai.js.":"The AI model name in ai.js isn't available on your account. Update the names at the top of that file.";
+    case "offline":return "Couldn't reach "+host+". Check your connection and try again.";
     case "sampling_disabled":case "capability_disabled":case "not_declared":case "capability_removed":return "Claude isn't available for your account here.";
-    case "rate_limited":return reason==="usage_limit"?"You've reached your Claude usage limit for now. Try again later.":"Too many requests at once. Wait a minute, then try again.";
+    case "rate_limited":{
+      if(groq){var gr=String(reason||"").split(":"),wait=gr[1]?" (about "+gr[1]+")":"";
+        return gr[0]==="daily"?"You've used today's free Groq allowance. Try again later"+wait+", or switch to Claude in Setup.":"Groq's free plan is limited per minute. Wait a moment and try again"+wait+".";}
+      return reason==="usage_limit"?"You've reached your Claude usage limit for now. Try again later.":"Too many requests at once. Wait a minute, then try again.";}
     case "session_expired":return "Your session expired. Reload the page and sign in again.";
     case "image_rejected":case "images_unavailable":return "That photo couldn't be read. Try a different one, or describe the meal instead.";
     case "refused":return "I couldn't assess that one. Try a clearer photo or describe it in words.";
@@ -285,9 +290,13 @@ function chipGroup(field,list,multi){
     return '<button type="button" class="chip" aria-pressed="'+on+'" data-act="set" data-field="'+field+'" data-val="'+esc(v)+'" data-multi="'+(multi?1:0)+'">'+esc(l)+'</button>';}).join("")+'</div>';
 }
 function keyCard(){
-  var K=window.PlateCheckKey;if(!K)return "";var has=K.has();
-  return '<section class="card stack"><h2 class="h2">AI connection</h2><p class="hint">Meal analysis and plans use your own Anthropic API key. It is stored only on this phone and sent only to Anthropic. Usage is billed to your Anthropic account.</p>'+
-    '<div class="field"><label for="apiKey">API key</label><input id="apiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(has?'Saved. Paste a new key to replace it':'sk-ant-…')+'"></div>'+
+  var K=window.PlateCheckKey;if(!K)return "";var has=K.has(),I=K.info();
+  var chips=K.list().map(function(p){return '<button type="button" class="chip" aria-pressed="'+(p.id===I.id)+'" data-act="provider" data-val="'+p.id+'">'+esc(p.label)+(p.hasKey?' · key saved':'')+'</button>';}).join("");
+  return '<section class="card stack"><h2 class="h2">AI connection</h2><p class="hint">Pick the AI that reads your meals and builds your plans. Each one uses your own key, stored only on this phone and sent only to that provider.</p>'+
+    '<div class="chips" role="group" aria-label="AI provider">'+chips+'</div>'+
+    '<p class="hint">'+esc(I.blurb)+'</p>'+
+    '<div class="field"><label for="apiKey">'+esc(I.host)+' API key</label><input id="apiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(has?'Saved. Paste a new key to replace it':esc(I.placeholder))+'"></div>'+
+    '<p class="hint">Get a key at <a class="link" href="'+esc(I.url)+'" target="_blank" rel="noopener">'+esc(I.where)+'</a>. It is shown only once, so copy it right away.</p>'+
     '<div class="btn-row"><button type="button" class="btn primary" data-act="save-key">Save key</button>'+(has?'<button type="button" class="btn" data-act="clear-key">Remove key</button>':'')+'</div></section>';
 }
 function renderSetup(){
@@ -311,7 +320,7 @@ function renderSetup(){
     '<div class="field"><label for="avoid">Allergies or foods to avoid</label><input id="avoid" type="text" maxlength="200" value="'+esc(P.avoid)+'" placeholder="e.g. peanuts, shellfish, mushrooms"></div>'+
     '<div class="field"><span class="lbl">Meals per day</span>'+chipGroup("meals",MEALS_PER)+'</div>'+
     '<div class="field"><span class="lbl">Time you have to cook</span>'+chipGroup("cook",COOK)+'</div></section>'+
-    '<p class="fine">Your meals and setup are saved only on this phone. Photos are sent to Anthropic for analysis and only a small thumbnail is kept.</p>';
+    '<p class="fine">Your meals and setup are saved only on this phone. Photos are sent to '+esc(aiHost())+' for analysis and only a small thumbnail is kept.</p>';
 }
 
 /* ---------- photo prep ---------- */
@@ -618,7 +627,7 @@ function render(){
 function needSample(){
   if(!S.caps.loaded){toast("Still connecting. Try again in a moment.");return false;}
   if(!sample){toast("Meal analysis isn't available in this view.");return false;}
-  if(window.PlateCheckKey&&!window.PlateCheckKey.has()){S.tab="setup";render();window.scrollTo(0,0);toast("Add your API key first.");return false;}
+  if(window.PlateCheckKey&&!window.PlateCheckKey.has()){S.tab="setup";render();window.scrollTo(0,0);toast("Add your "+aiHost()+" API key first.");return false;}
   return true;
 }
 function toggleChip(btn){
@@ -655,8 +664,9 @@ document.addEventListener("click",function(e){
     case "set":toggleChip(el);break;
     case "theme":if(window.PlateCheckTheme){window.PlateCheckTheme.set(el.dataset.val);$$('[data-act="theme"]').forEach(function(b){b.setAttribute("aria-pressed",b.dataset.val===el.dataset.val);});}break;
     case "save-key":{var kv=(($("#apiKey")||{}).value||"").trim();
-      if(!/^sk-ant-/.test(kv)){toast("That doesn't look like an Anthropic key. It starts with sk-ant-");break;}
+      if(!window.PlateCheckKey.valid(kv)){var KI=window.PlateCheckKey.info();toast("That doesn't look like a "+KI.host+" key. It starts with "+KI.start);break;}
       window.PlateCheckKey.set(kv);renderSetup();toast("Key saved. Tap Today, then the camera button.");break;}
+    case "provider":window.PlateCheckKey.setProvider(el.dataset.val);renderSetup();break;
     case "clear-key":window.PlateCheckKey.clear();renderSetup();toast("Key removed from this phone");break;
     case "retry-profile":loadProfile();render();break;
     case "plan-options":if(needSample())planOptions();break;

@@ -22,7 +22,7 @@ Everything runs in the browser. There is no server and no account.
 ## How it works
 
 - Your meals and settings are saved in this browser's storage on your device.
-- Photos (meals and equipment) and descriptions are sent to the Anthropic API for analysis, using an API key you paste into **Setup**. The key is stored only on your device. It is never in this repository.
+- Photos (meals and equipment) and descriptions are sent for analysis to the AI provider you pick in **Setup > AI connection** (Groq or Claude from Anthropic), using an API key you paste there. Keys are stored only on your device, one per provider. They are never in this repository.
 - Calorie counts from photos are estimates. This is general nutrition information, not medical advice.
 
 ## Put it online (GitHub Pages)
@@ -36,7 +36,12 @@ Everything runs in the browser. There is no server and no account.
 - iPhone (Safari): Share > **Add to Home Screen**.
 - Android (Chrome): menu > **Install app** or **Add to Home screen**.
 
-Then open it, go to **Setup**, and paste your API key from console.anthropic.com.
+Then open it, go to **Setup > AI connection**, pick a provider and paste its key:
+
+- **Groq (free):** make a key at console.groq.com/keys. The free plan needs no card and has daily and per-minute limits. Text (plans, meal swaps) uses `openai/gpt-oss-20b` and photos use `qwen/qwen3.8-27b`.
+- **Claude (paid):** make a key at platform.claude.com/settings/keys. Anthropic's API has no free tier, and the minimum credit purchase is $5.
+
+The model names are at the top of `ai.js`, in case a provider renames or retires one.
 
 ## Group challenge setup
 
@@ -54,6 +59,6 @@ How it is locked down: the two tables have no public access at all. The app can 
 
 ## Notes
 
-- API usage is billed by Anthropic per use and is separate from a Claude subscription. Set a monthly spend limit in the Anthropic Console.
+- Claude usage is billed by Anthropic per use and is separate from a Claude subscription. Set a monthly spend limit in the Anthropic Console. Groq's free plan is never billed: past its limits the API simply refuses requests until they reset.
 - Data lives only in the browser it was entered in. Clearing site data removes it.
 - Model names are set at the top of `ai.js`.
