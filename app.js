@@ -50,6 +50,7 @@ var S={tab:"today",date:dayKey(Date.now()),mode:"pending",profile:clone(DEFAULT_
   meals:[],mealsState:"loading",plan:null,planLoading:true,planView:"intro",planState:"idle",planError:"",swap:null,planDay:dow(new Date()),
   caps:{loaded:false,images:false,slow:false},sheet:null};
 var sample=null,db=null,root=null,sheetSeq=0,uid=null;
+var MODS=[];
 
 function cleanProfile(d){
   var p=Object.assign(clone(DEFAULT_PROFILE),d||{});
@@ -216,6 +217,7 @@ function exampleCard(){
     '<div class="swp"><div><span class="arrow">White rice → brown rice or cauliflower rice</span><br><span class="why">Slower energy release, about 60 fewer calories.</span></div></div>'+
     '<p class="hint">Tap <b>Snap a meal</b> to log your first one.</p></section>';
 }
+function modCards(){var h="";MODS.forEach(function(m){if(m&&m.todayCard){try{h+=m.todayCard(S.date)||"";}catch(e){}}});return h;}
 function renderToday(){
   var el=$("#view-today"),P=S.profile,ms=mealsFor(S.date),t=sumMeals(ms),target=P.kcal;
   var d=keyDate(S.date),isToday=S.date===dayKey(Date.now()),hasSched=P.schedule.some(function(x){return x!=="rest";});
@@ -240,7 +242,7 @@ function renderToday(){
     if(ms.length)h+='<section class="card"><h2 class="h2">'+(isToday?"Eaten today":"Eaten this day")+'</h2><ul class="meals">'+ms.map(mealRow).join("")+'</ul></section>';
     else h+=exampleCard();
   }
-  h+=weekBlock();
+  h+=modCards()+weekBlock();
   h+='<p class="fine">Calories and nutrients from a photo are estimates, usually in the right range but not exact. This is general nutrition information, not medical advice.</p>';
   el.innerHTML=h;
 }
@@ -552,7 +554,7 @@ function renderPlan(){
   var el=$("#view-plan"),P=S.profile,plan=S.plan;
   var train=P.schedule.map(function(w,i){return w!=="rest"?DAYS[i]+" "+labelOf(WORKOUTS,w):"";}).filter(Boolean);
   var likes=P.likes.concat(P.likesText?[P.likesText]:[]).join(", ");
-  var h='<div><h1 class="h1">Your week</h1><p class="lede">Meal plans built around your work, your workouts and the food you like.</p></div>';
+  var h='<div><h1 class="h1">Meal plan</h1><p class="lede">Meal plans built around your work, your workouts and the food you like.</p></div>';
   h+='<section class="card"><div class="row-between"><h2 class="h2">What I\'m planning around</h2><button type="button" class="link" data-act="tab" data-tab="setup">Edit</button></div>'+
     '<dl class="facts"><div><dt>Workday</dt><dd>'+esc(labelOf(WORK_TYPES,P.work)||"Not set")+'</dd></div><div><dt>Workouts</dt><dd>'+(train.length?esc(train.join(", ")):"None set")+'</dd></div>'+
     '<div><dt>Eating style</dt><dd>'+esc(labelOf(DIETS,P.diet)||"No rules")+'</dd></div><div><dt>Likes</dt><dd>'+esc(likes||"Not set")+'</dd></div><div><dt>Avoid</dt><dd>'+esc(P.avoid||"Nothing listed")+'</dd></div></dl>'+
@@ -574,10 +576,11 @@ function renderPlan(){
 
 /* ---------- render + events ---------- */
 function render(){
-  ["today","plan","setup"].forEach(function(t){$("#view-"+t).hidden=S.tab!==t;});
+  ["today","plan","setup","train","body"].forEach(function(t){var v=$("#view-"+t);if(v)v.hidden=S.tab!==t;});
   $$(".tab").forEach(function(b){b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false");});
   $("#fabWrap").hidden=S.tab!=="today";
-  if(S.tab==="today")renderToday();else if(S.tab==="plan")renderPlan();else renderSetup();
+  if(S.tab==="today")renderToday();else if(S.tab==="plan")renderPlan();else if(S.tab==="setup")renderSetup();
+  else{var m=MODS.filter(function(x){return x&&x.tab===S.tab;})[0],v=$("#view-"+S.tab);if(m&&v)m.render(v);}
 }
 function needSample(){
   if(!S.caps.loaded){toast("Still connecting. Try again in a moment.");return false;}
@@ -663,6 +666,11 @@ async function initCaps(){
   S.caps.loaded=true;
   loadProfile();loadMeals();loadPlan();
 }
+var ctx={S:S,$:$,$$:$$,esc:esc,num:num,fmt:fmt,clamp:clamp,str:str,pad:pad,dayKey:dayKey,keyDate:keyDate,addDays:addDays,dow:dow,
+  DAYS:DAYS,DAY_LONG:DAY_LONG,WORKOUTS:WORKOUTS,WORK_TYPES:WORK_TYPES,labelOf:labelOf,toast:toast,lsGet:lsGet,lsSet:lsSet,copyFor:copyFor,
+  render:render,refresh:refresh,needSample:needSample,saveProfileSoon:saveProfileSoon,prepareImage:prepareImage,I:I,safeImg:safeImg,clone:clone,
+  sample:function(){return sample;}};
+MODS=(window.PlateCheckModules||[]).map(function(f){try{return f(ctx);}catch(e){if(window.console)console.error(e);return null;}});
 render();
 setTimeout(function(){if(!S.caps.loaded){S.caps.slow=true;refresh("setup");}},10000);
 initCaps();

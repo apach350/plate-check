@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Plate Check</title>
-<meta name="description" content="Snap a meal, see calories and healthier swaps, and plan your week around your work and workouts.">
+<meta name="description" content="Snap a meal for calories and healthier swaps, plan your week, build workouts from photos of your equipment, and track your weight.">
 <meta name="theme-color" content="#F4F6F3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C0F0D" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,6 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;800&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="features.css">
 </head>
 <body>
 <div class="app" id="app">
@@ -26,6 +27,8 @@
   <main>
     <section id="view-today" class="view" aria-label="Today"></section>
     <section id="view-plan" class="view" aria-label="Weekly plan" hidden></section>
+    <section id="view-train" class="view" aria-label="Train" hidden></section>
+    <section id="view-body" class="view" aria-label="Weight" hidden></section>
     <section id="view-setup" class="view" aria-label="Setup" hidden></section>
   </main>
 </div>
@@ -37,15 +40,24 @@
 </div></div>
 <nav class="tabs" aria-label="Sections"><div class="tabs-in">
   <button class="tab" type="button" data-act="tab" data-tab="today"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>Today</button>
-  <button class="tab" type="button" data-act="tab" data-tab="plan"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Plan</button>
+  <button class="tab" type="button" data-act="tab" data-tab="plan"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Meals</button>
+  <button class="tab" type="button" data-act="tab" data-tab="train"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Train</button>
+  <button class="tab" type="button" data-act="tab" data-tab="body"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg>Weight</button>
   <button class="tab" type="button" data-act="tab" data-tab="setup"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 17h14"/><circle cx="9" cy="7" r="2.5" fill="var(--card)"/><circle cx="15" cy="17" r="2.5" fill="var(--card)"/></svg>Setup</button>
 </div></nav>
 <div id="sheetRoot"></div>
+<div id="trainSheetRoot"></div>
 <div id="toast" class="toast" role="status" hidden></div>
 <input id="fileCam" type="file" accept="image/*" capture="environment" hidden>
 <input id="fileLib" type="file" accept="image/*" hidden>
+<input id="eqCam" type="file" accept="image/*" capture="environment" hidden>
+<input id="eqLib" type="file" accept="image/*" hidden>
 
 <script src="ai.js"></script>
+<script src="body.js"></script>
+<script src="train-core.js"></script>
+<script src="train-ui.js"></script>
+<script src="scan.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
