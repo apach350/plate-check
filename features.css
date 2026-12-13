@@ -45,6 +45,6 @@ input[type=date]:focus{outline:0;border-color:var(--accent)}
 .found button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .found b{display:block;font-weight:600;overflow-wrap:anywhere}
 .found span.m{color:var(--ink-2);font-size:13px}
-.check{width:22px;height:22px;border-radius:7px;border:2px solid #5A6069;display:grid;place-items:center;color:transparent;margin-top:1px}
+.check{width:22px;height:22px;border-radius:7px;border:2px solid var(--check);display:grid;place-items:center;color:transparent;margin-top:1px}
 .found button[aria-pressed="true"] .check{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .tips{margin:0;padding-left:18px;color:var(--ink-2);font-size:14px;display:grid;gap:4px}

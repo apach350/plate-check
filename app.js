@@ -273,6 +273,12 @@ function renderToday(){
 }
 
 /* ---------- Setup ---------- */
+function themeCard(){
+  var T=window.PlateCheckTheme;if(!T)return "";var cur=T.pref();
+  return '<section class="card stack"><h2 class="h2">Appearance</h2><p class="hint">Dark is easier on the eyes at night. Light is easier to read in sunlight.</p>'+
+    '<div class="chips" role="group" aria-label="Appearance">'+[["dark","Dark"],["light","Light"],["system","Match my phone"]].map(function(x){
+      return '<button type="button" class="chip" aria-pressed="'+(cur===x[0])+'" data-act="theme" data-val="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div></section>';
+}
 function chipGroup(field,list,multi){
   var cur=S.profile[field];
   return '<div class="chips" role="group">'+list.map(function(x){var v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x,on=multi?cur.indexOf(v)>-1:cur===v;
@@ -289,12 +295,12 @@ function renderSetup(){
   if(S.profileState!=="ready"){
     el.innerHTML='<h1 class="h1">Make it<em class="hl-b">yours.</em></h1>'+(S.profileState==="loading"?
       '<section class="card stack"><p class="hint">'+(S.caps.slow?'Taking longer than usual to connect…':'Loading your saved setup…')+'</p><span class="skel" style="width:70%"></span><span class="skel" style="width:90%"></span></section>':
-      '<section class="card stack"><p style="margin:0">Couldn\'t confirm your saved setup, so editing is paused to avoid overwriting it.</p><button type="button" class="btn primary" data-act="retry-profile">Try again</button></section>');
+      '<section class="card stack"><p style="margin:0">Couldn\'t confirm your saved setup, so editing is paused to avoid overwriting it.</p><button type="button" class="btn primary" data-act="retry-profile">Try again</button></section>')+themeCard();
     return;
   }
   var sched=DAYS.map(function(dn,i){return '<div class="sched"><label class="lbl" for="sc'+i+'">'+dn+'</label><select id="sc'+i+'" data-sched="'+i+'">'+
     WORKOUTS.map(function(w){return '<option value="'+w[0]+'"'+(P.schedule[i]===w[0]?' selected':'')+'>'+esc(w[1])+'</option>';}).join("")+'</select></div>';}).join("");
-  el.innerHTML='<div><h1 class="h1">Dial in<em class="hl-g">your game plan.</em></h1><p class="lede">The more this knows about your day, the better the ratings and meal plans fit.</p></div>'+keyCard()+
+  el.innerHTML='<div><h1 class="h1">Dial in<em class="hl-g">your game plan.</em></h1><p class="lede">The more this knows about your day, the better the ratings and meal plans fit.</p></div>'+keyCard()+themeCard()+
     '<section class="card stack"><h2 class="h2">Goal</h2>'+chipGroup("goal",GOALS)+
     '<div class="field"><label for="kcal">Daily calorie target</label><input id="kcal" type="number" inputmode="numeric" min="500" max="10000" step="50" value="'+esc(P.kcal)+'"><p class="hint">2,000 is the usual reference. Use the number your doctor or dietitian gave you, if you have one.</p></div></section>'+
     '<section class="card stack"><h2 class="h2">Your work</h2><p class="hint">What a typical workday asks of your body.</p>'+chipGroup("work",WORK_TYPES)+'</section>'+
@@ -647,6 +653,7 @@ document.addEventListener("click",function(e){
     case "sheet-delete":if(sh&&sh.result){removeMeal(sh.result.id).then(function(){S.sheet=null;renderSheet();render();toast("Removed from your log");},function(){toast("Couldn't remove that meal. Try again.");});}break;
     case "mt":if(sh){sh.mealType=el.dataset.val;$$('[data-act="mt"]').forEach(function(b){b.setAttribute("aria-pressed",b.dataset.val===sh.mealType);});}break;
     case "set":toggleChip(el);break;
+    case "theme":if(window.PlateCheckTheme){window.PlateCheckTheme.set(el.dataset.val);$$('[data-act="theme"]').forEach(function(b){b.setAttribute("aria-pressed",b.dataset.val===el.dataset.val);});}break;
     case "save-key":{var kv=(($("#apiKey")||{}).value||"").trim();
       if(!/^sk-ant-/.test(kv)){toast("That doesn't look like an Anthropic key. It starts with sk-ant-");break;}
       window.PlateCheckKey.set(kv);renderSetup();toast("Key saved. Tap Today, then the camera button.");break;}

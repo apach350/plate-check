@@ -11,6 +11,8 @@ Two more tabs cover training:
 
 **Play rewards** turn the week into a deal. Finish every workout you planned in Train and Home unlocks one reward that you pick yourself, such as a treat meal, an extra rest day, a dessert night or a sleep-in. The default list is editable (up to 8 rewards). You get one reward per week. If you finish a week and forget to claim it, it stays claimable until the end of the following week. You can undo a claim. If you take back your last workout before claiming, the reward locks again. Rewards stay on your phone and are never shared with a group.
 
+**Dark and light mode.** Setup > Appearance switches between Dark (the default), Light, and Match my phone, which follows your iPhone's own setting and changes with it. The choice is saved on the phone. When the app is installed on the home screen, light mode keeps a thin dark strip behind the iPhone clock and battery, because iOS always draws those in white.
+
 **Monthly medals** reward consistency. A week is perfect when every workout in your plan is done, Monday to Sunday. A month earns a medal when three of its weeks are perfect (a week counts toward the month it starts in). Home shows this month's progress, a shelf of your medals, and a ghost medal for the month still in progress. If you undo workouts so that this month falls below three perfect weeks, that month's medal is taken back. Medals from earlier months stay. Your medal count and the months you earned them are shared with your group, and nothing else about your reward choices is.
 
 **Personal records (PRs)** live on Home. Type the weight on an exercise in Train and tap **Mark workout done**, and that weight is logged. You can also tap **Log a lift** on Home. Tap a lift to see its progress line and history.

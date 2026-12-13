@@ -1,5 +1,6 @@
 html,body{margin:0}
 :root{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
 img{max-width:100%}
 /* Layout concept: a dark, phone-first training and food diary. Soft rounded cards on near-black, a floating pill tab bar with a round camera button, score rings, and a green action color. Green means progress and primary actions, red means work (training), blue means play (food and rewards). */
 :root{
@@ -12,9 +13,31 @@ img{max-width:100%}
   --warn:#F2C14E; --warn-bg:#33290D; --bad:#FF8A7A; --bad-bg:#3A1E19; --work:#FF6B6B; --work-bg:#3A1517;
   --shadow:0 12px 32px -12px rgba(0,0,0,.8);
   --edge:rgba(255,255,255,.06);
+  --edge-2:rgba(255,255,255,.1); --glass:rgba(28,31,36,.93); --glass-edge:rgba(255,255,255,.08); --tab-on:rgba(255,255,255,.1); --hover:rgba(255,255,255,.04);
+  --bar:#2E333B; --ph:#6E747D; --check:#5A6069; --dc-rest:#4A505A; --rm-end:#4A5A50; --on-fill:#0B0B0B;
+  --btn-light-bg:#F3F4F6; --btn-light-ink:#0B0C0E;
+  --day-on-bg:#D6D9DE; --day-on-ink:#3C4149; --day-on-b:#0B0C0E; --dc-on-bg:#BFC3CA; --dc-on-ink:#1B1E22; --dc-on-now:#2F6FE0; --dc-on-done:#1F7A47; --dc-on-done-bg:#CFE9D9; --dc-on-rest:#8A909A; --ml-on:#1F7A47;
   --f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-head:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
 }
+/* Light theme. Same roles as the dark tokens above: green = progress, red = work, blue = play. Chosen by Setup > Appearance; theme.js sets data-theme on the root. */
+:root[data-theme="light"]{
+  --paper:#F2F6F3; --card:#FFFFFF; --card-2:#EAF0EC; --raise:#E0E8E3;
+  --ink:#0E1511; --ink-2:#56635B; --hair:#DAE2DD; --track:#DAE2DD;
+  --accent:#33D17A; --accent-ink:#04130A; --accent-text:#0C7A3E; --accent-soft:#DDF4E6;
+  --blue-fill:#2F6FE0; --blue-ink:#FFFFFF; --blue-text:#1D58C4; --blue-bg:#E2ECFC;
+  --s1:#2F7DE8; --s2:#E04545; --s3:#22B866;
+  --good:#33D17A; --good-text:#0C7A3E; --good-bg:#DDF4E6;
+  --warn:#F2C14E; --warn-bg:#FBF0CC; --bad:#B5281E; --bad-bg:#FBE2DD; --work:#C42B31; --work-bg:#FCE3E3;
+  --shadow:0 12px 30px -14px rgba(14,40,26,.32);
+  --edge:rgba(14,21,17,.08);
+  --edge-2:rgba(14,21,17,.1); --glass:rgba(255,255,255,.93); --glass-edge:rgba(14,21,17,.09); --tab-on:rgba(14,21,17,.07); --hover:rgba(14,21,17,.04);
+  --bar:#D3DBD6; --ph:#78847D; --check:#93A09A; --dc-rest:#A5B0AA; --rm-end:#9AA89F; --on-fill:#0B0B0B;
+  --btn-light-bg:#14201A; --btn-light-ink:#F2F6F3;
+  --day-on-bg:#17211B; --day-on-ink:#C9D3CD; --day-on-b:#FFFFFF; --dc-on-bg:#2C3830; --dc-on-ink:#F2F6F3; --dc-on-now:#7DB6FF; --dc-on-done:#6EE0A0; --dc-on-done-bg:#14301F; --dc-on-rest:#8A978F; --ml-on:#6EE0A0;
+}
+/* The iPhone status bar text is always white when the app runs from the home screen, so keep a dark strip behind it in light mode. */
+@media (display-mode:standalone){:root[data-theme="light"] body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#090E0B;z-index:80}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
@@ -44,7 +67,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .link{background:none;border:0;padding:6px 0;color:var(--accent-text);font-weight:600}
 .btn{min-height:52px;border-radius:26px;padding:0 22px;border:0;background:var(--raise);color:var(--ink);font-weight:600;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
-.btn.light{background:#F3F4F6;color:#0B0C0E}
+.btn.light{background:var(--btn-light-bg);color:var(--btn-light-ink)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn:active:not(:disabled){transform:scale(.98)}
 .btn-row{display:flex;gap:10px;flex-wrap:wrap}.btn-row .btn{flex:1 1 140px}
@@ -94,7 +117,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .nrow b{font-weight:600}.nrow .pct{font-weight:600}
 /* pills, chips */
 .pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px 0 5px;border-radius:14px;font-size:13px;font-weight:600;white-space:nowrap}
-.pill i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;color:#0B0B0B}
+.pill i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;color:var(--on-fill)}
 .pill-good{background:var(--good-bg)}.pill-good i{background:var(--good)}
 .pill-okay{background:var(--warn-bg)}.pill-okay i{background:var(--warn)}
 .pill-limit{background:var(--bad-bg)}.pill-limit i{background:var(--bad)}
@@ -120,12 +143,12 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .chart text{font-family:var(--f-body);font-size:10px;fill:var(--ink-2)}
 .chart .sel{fill:var(--ink);font-weight:600}
 .chart .grid{stroke:var(--hair);stroke-width:1;stroke-dasharray:2 5}
-.chart .bar{fill:#2E333B}
+.chart .bar{fill:var(--bar)}
 .chart .bar.on{fill:var(--s1)}
 .chart .tgt{stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:6 4}
 .chart .halo{paint-order:stroke;stroke:var(--card);stroke-width:3px}
 .chart g[role=button]{cursor:pointer}
-.chart g[role=button]:hover .hit{fill:rgba(255,255,255,.04)}
+.chart g[role=button]:hover .hit{fill:var(--hover)}
 .chart .hit{fill:transparent}
 details summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0}
 table{border-collapse:collapse;width:100%;font-size:13px}
@@ -138,7 +161,7 @@ td:nth-child(n+2),th:nth-child(n+2){text-align:right}
 .field label,.lbl{font-weight:600;font-size:14px}
 .hint{font-size:13px;color:var(--ink-2);margin:0}
 input[type=text],input[type=number],input[type=password],textarea,select{width:100%;min-height:48px;padding:10px 14px;border-radius:16px;border:1.5px solid transparent;background:var(--card-2)}
-input::placeholder,textarea::placeholder{color:#6E747D}
+input::placeholder,textarea::placeholder{color:var(--ph)}
 input:focus,textarea:focus,select:focus{outline:0;border-color:var(--accent)}
 textarea{min-height:92px;resize:vertical}
 .sched{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center}
@@ -159,22 +182,22 @@ textarea{min-height:92px;resize:vertical}
 .days::-webkit-scrollbar{display:none}
 .day{flex:1 1 0;min-width:44px;border-radius:26px;border:0;background:var(--card);padding:10px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;font-weight:500;color:var(--ink-2)}
 .day b{font-size:18px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.1}
-.day[aria-pressed="true"]{background:#D6D9DE;color:#3C4149}
-.day[aria-pressed="true"] b{color:#0B0C0E}
+.day[aria-pressed="true"]{background:var(--day-on-bg);color:var(--day-on-ink)}
+.day[aria-pressed="true"] b{color:var(--day-on-b)}
 .day:disabled{opacity:.4}
 .dc{width:32px;height:32px;border-radius:50%;background:var(--card-2);display:grid;place-items:center;color:var(--ink-2);flex:none}
 .dc svg{width:15px;height:15px}
 .dc.plan{color:var(--ink)}
 .dc.now{border:2px dashed var(--s1);color:var(--blue-text)}
 .dc.done{border:2px solid var(--good);color:var(--good-text);background:var(--good-bg)}
-.dc.rest{border:2px dotted #4A505A}
-.day[aria-pressed="true"] .dc{background:#BFC3CA;color:#1B1E22}
-.day[aria-pressed="true"] .dc.now{border-color:#2F6FE0;color:#2F6FE0}
-.day[aria-pressed="true"] .dc.done{border-color:#1F7A47;color:#1F7A47;background:#CFE9D9}
-.day[aria-pressed="true"] .dc.rest{border-color:#8A909A}
+.dc.rest{border:2px dotted var(--dc-rest)}
+.day[aria-pressed="true"] .dc{background:var(--dc-on-bg);color:var(--dc-on-ink)}
+.day[aria-pressed="true"] .dc.now{border-color:var(--dc-on-now);color:var(--dc-on-now)}
+.day[aria-pressed="true"] .dc.done{border-color:var(--dc-on-done);color:var(--dc-on-done);background:var(--dc-on-done-bg)}
+.day[aria-pressed="true"] .dc.rest{border-color:var(--dc-on-rest)}
 .ml{display:block;width:6px;height:6px;border-radius:50%;background:transparent}
 .ml.on{background:var(--good)}
-.day[aria-pressed="true"] .ml.on{background:#1F7A47}
+.day[aria-pressed="true"] .ml.on{background:var(--ml-on)}
 .pm{display:grid;grid-template-columns:70px 1fr auto;gap:4px 10px;padding:14px 0;border-top:1px solid var(--hair);align-items:start}
 .pm:first-of-type{border-top:0}
 .pm .slot{font-size:12px;font-weight:600;color:var(--accent-text);text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
@@ -192,14 +215,14 @@ textarea{min-height:92px;resize:vertical}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;pointer-events:none;
   padding:0 max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .tabs-in{display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto}
-.pillnav{pointer-events:auto;flex:1;min-width:0;display:flex;gap:2px;padding:5px;border-radius:36px;background:rgba(28,31,36,.93);
-  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.08);box-shadow:var(--shadow)}
+.pillnav{pointer-events:auto;flex:1;min-width:0;display:flex;gap:2px;padding:5px;border-radius:36px;background:var(--glass);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid var(--glass-edge);box-shadow:var(--shadow)}
 .tab{flex:1;min-width:0;min-height:54px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--ink-2);border-radius:30px}
-.tab[aria-current="page"]{color:var(--accent-text);background:rgba(255,255,255,.1)}
+.tab[aria-current="page"]{color:var(--accent-text);background:var(--tab-on)}
 .fab-wrap{pointer-events:auto;flex:none}
 .fab{width:64px;height:64px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);box-shadow:var(--shadow);display:grid;place-items:center}
 .fab svg{width:27px;height:27px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom,0px));z-index:60;max-width:min(92vw,480px);background:var(--raise);color:var(--ink);border:1px solid rgba(255,255,255,.1);padding:11px 18px;border-radius:22px;font-size:14px;box-shadow:var(--shadow)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom,0px));z-index:60;max-width:min(92vw,480px);background:var(--raise);color:var(--ink);border:1px solid var(--edge-2);padding:11px 18px;border-radius:22px;font-size:14px;box-shadow:var(--shadow)}
 /* sheet */
 .back{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;padding-top:env(safe-area-inset-top,0px)}
 .sheet{background:var(--card);width:100%;max-width:640px;max-height:100%;overflow-y:auto;border-radius:30px 30px 0 0;border:1px solid var(--edge);border-bottom:0;
@@ -215,7 +238,7 @@ textarea{min-height:92px;resize:vertical}
 .score{font-size:13px;color:var(--ink-2)}
 .fx{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:12px}
 .fx li{display:grid;grid-template-columns:22px 1fr;gap:10px}
-.fx .ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#0B0B0B;margin-top:1px}
+.fx .ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--on-fill);margin-top:1px}
 .fx .good .ic{background:var(--good)}.fx .watch .ic{background:var(--warn)}
 .fx b{display:block}.fx span{color:var(--ink-2);font-size:14px}
 .swp{display:grid;gap:10px;margin:8px 0 0}
