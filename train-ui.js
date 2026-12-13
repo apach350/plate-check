@@ -116,7 +116,7 @@
     return intro();
   }
   function render(el) {
-    el.innerHTML = '<div><h1 class="h1">Train with<em class="hl-o">what you own.</em></h1><p class="lede">Tell me what you have and when you can train. I\'ll build the plan, and you can change anything in it.</p></div>' +
+    el.innerHTML = '<div><h1 class="h1">Put in<em class="hl-o">the work.</em></h1><p class="lede">Tell me what gear you have and when you can train. I\'ll build the plan, and you can change anything in it.</p></div>' +
       equipCard() + prefsCard() + planArea() + (R.err ? '<div class="err">' + esc(R.err) + '</div>' : '') +
       '<p class="fine">General fitness guidance, not medical advice. Stop if something hurts, and check with your doctor before starting a new program if you have a health condition.</p>';
   }

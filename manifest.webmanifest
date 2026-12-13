@@ -1,7 +1,7 @@
 {
-  "name": "Plate Check",
-  "short_name": "Plate Check",
-  "description": "Snap a meal, see calories and healthier swaps, and plan your week around your work and workouts.",
+  "name": "Work Hard Play Hard",
+  "short_name": "Work Hard Play Hard",
+  "description": "Work hard, play hard. Train, track your records, snap your meals and earn a reward every week you finish your workouts.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

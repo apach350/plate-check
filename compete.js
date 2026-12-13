@@ -203,7 +203,7 @@
 
   /* ---------- screen ---------- */
   function field(id, label, value, extra) { return '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" ' + (extra || 'type="text"') + ' value="' + esc(value) + '"></div>'; }
-  function head() { return '<button type="button" class="link back-link" data-act="c-back">‹ Home</button><div><h1 class="h1">Beat your<em class="hl-o">own crew.</em></h1></div>'; }
+  function head() { return '<button type="button" class="link back-link" data-act="c-back">‹ Home</button><div><h1 class="h1">Outwork<em class="hl-o">your crew.</em></h1></div>'; }
   function joinCard(p) {
     return '<section class="card stack"><h2 class="h2">Join ' + esc(p.group) + '?</h2><p style="margin:0">You will share these training numbers with the group: workouts this week, streak, PRs and strength gain. You can also share weight change as a percent, never your actual weight. Meals and photos stay on your phone.</p>' +
       field("cgName", "Your name on the leaderboard", R.d.name, 'type="text" maxlength="24" autocomplete="nickname" placeholder="First name or nickname"') +
@@ -308,14 +308,14 @@
     else if (a === "c-cancel") { R.pending = null; R.err = ""; draw(); }
     else if (a === "c-paste") {
       keepForm(); var p = parseInvite(R.d.paste);
-      if (!p) { toast("That doesn't look like a Plate Check invite link."); return; }
+      if (!p) { toast("That doesn't look like a Work Hard Play Hard invite link."); return; }
       R.pending = p; R.form = ""; draw();
     }
     else if (a === "c-cat") { R.cat = el.dataset.c; draw(); }
     else if (a === "c-refresh") sync();
     else if (a === "c-share") {
       var link = inviteLink();
-      if (navigator.share) navigator.share({ title: "Join " + C.group + " on Plate Check", text: "Join my Plate Check training group:", url: link }).catch(function () { /* closed the share sheet */ });
+      if (navigator.share) navigator.share({ title: "Join " + C.group + " on Work Hard Play Hard", text: "Join my Work Hard Play Hard training group:", url: link }).catch(function () { /* closed the share sheet */ });
       else copy();
     }
     else if (a === "c-copy") copy();

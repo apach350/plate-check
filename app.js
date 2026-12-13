@@ -294,7 +294,7 @@ function renderSetup(){
   }
   var sched=DAYS.map(function(dn,i){return '<div class="sched"><label class="lbl" for="sc'+i+'">'+dn+'</label><select id="sc'+i+'" data-sched="'+i+'">'+
     WORKOUTS.map(function(w){return '<option value="'+w[0]+'"'+(P.schedule[i]===w[0]?' selected':'')+'>'+esc(w[1])+'</option>';}).join("")+'</select></div>';}).join("");
-  el.innerHTML='<div><h1 class="h1">Make it<em class="hl-b">yours.</em></h1><p class="lede">The more this knows about your day, the better the ratings and meal plans fit.</p></div>'+keyCard()+
+  el.innerHTML='<div><h1 class="h1">Dial in<em class="hl-b">your game plan.</em></h1><p class="lede">The more this knows about your day, the better the ratings and meal plans fit.</p></div>'+keyCard()+
     '<section class="card stack"><h2 class="h2">Goal</h2>'+chipGroup("goal",GOALS)+
     '<div class="field"><label for="kcal">Daily calorie target</label><input id="kcal" type="number" inputmode="numeric" min="500" max="10000" step="50" value="'+esc(P.kcal)+'"><p class="hint">2,000 is the usual reference. Use the number your doctor or dietitian gave you, if you have one.</p></div></section>'+
     '<section class="card stack"><h2 class="h2">Your work</h2><p class="hint">What a typical workday asks of your body.</p>'+chipGroup("work",WORK_TYPES)+'</section>'+
@@ -581,7 +581,7 @@ function renderPlan(){
   var el=$("#view-plan"),P=S.profile,plan=S.plan;
   var train=P.schedule.map(function(w,i){return w!=="rest"?DAYS[i]+" "+labelOf(WORKOUTS,w):"";}).filter(Boolean);
   var likes=P.likes.concat(P.likesText?[P.likesText]:[]).join(", ");
-  var h='<div><h1 class="h1">Eat for<em class="hl-b">your week.</em></h1><p class="lede">Meal plans built around your work, your workouts and the food you like.</p></div>';
+  var h='<div><h1 class="h1">Fuel the work.<em class="hl-b">Enjoy the play.</em></h1><p class="lede">Meal plans built around your workouts, your work week and the food you like.</p></div>';
   h+='<section class="card"><div class="row-between"><h2 class="h2">What I\'m planning around</h2><button type="button" class="link" data-act="tab" data-tab="setup">Edit</button></div>'+
     '<dl class="facts"><div><dt>Workday</dt><dd>'+esc(labelOf(WORK_TYPES,P.work)||"Not set")+'</dd></div><div><dt>Workouts</dt><dd>'+(train.length?esc(train.join(", ")):"None set")+'</dd></div>'+
     '<div><dt>Eating style</dt><dd>'+esc(labelOf(DIETS,P.diet)||"No rules")+'</dd></div><div><dt>Likes</dt><dd>'+esc(likes||"Not set")+'</dd></div><div><dt>Avoid</dt><dd>'+esc(P.avoid||"Nothing listed")+'</dd></div></dl>'+

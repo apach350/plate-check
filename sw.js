@@ -1,6 +1,6 @@
 /* Keeps the app available offline. Online, it always fetches the newest files first. */
-var CACHE = "plate-check-v4";
-var SHELL = ["./", "index.html", "style.css", "features.css", "home.css", "app.js", "ai.js", "body.js", "lifts.js", "train-core.js", "train-ui.js", "scan.js", "home.js", "compete.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+var CACHE = "plate-check-v5";
+var SHELL = ["./", "index.html", "style.css", "features.css", "home.css", "app.js", "ai.js", "body.js", "lifts.js", "train-core.js", "train-ui.js", "scan.js", "play.js", "home.js", "compete.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));

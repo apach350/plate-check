@@ -109,7 +109,7 @@
 
   function render(el) {
     var t = todayKey(), e = W.entries, last = e[e.length - 1], h = "";
-    h += '<div><h1 class="h1">Watch the<em class="hl-g">trend, not the day.</em></h1><p class="lede">Log it whenever you weigh in. The trend matters more than any single day.</p></div>';
+    h += '<div><h1 class="h1">The scale<em class="hl-g">keeps score.</em></h1><p class="lede">Log it whenever you weigh in. The trend matters more than any single day.</p></div>';
     h += '<section class="card stack"><h2 class="h2">Log your weight</h2><div class="row2"><div class="field"><label for="wIn">Weight (' + W.unit + ')</label>' +
       '<input id="wIn" type="number" inputmode="decimal" step="0.1" min="0" placeholder="' + (last ? show(last.kg) : (W.unit === "lb" ? "e.g. 180.0" : "e.g. 80.0")) + '" value="' + esc(R.draft) + '"></div>' +
       '<div class="field"><label for="wDate">Date</label><input id="wDate" type="date" max="' + t + '" value="' + (R.date || t) + '"></div></div>' +

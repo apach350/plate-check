@@ -1,4 +1,4 @@
-/* Plate Check: connects the app to Claude using YOUR Anthropic API key.
+/* Work Hard Play Hard: connects the app to Claude using YOUR Anthropic API key.
    The key is typed into the app once and kept only in this browser's storage on your phone.
    It is sent only to api.anthropic.com. Never put a key in this file or commit one to GitHub. */
 (function () {

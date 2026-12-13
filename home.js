@@ -57,7 +57,7 @@
     var train = has ? tile("var(--orange)", st.done / st.total * 100, st.done + "/" + st.total, "Training", "workouts done") : tile("var(--orange)", 0, "–", "Training", "no plan yet");
     var eat = wm.length ? tile("var(--s1)", good / wm.length * 100, Math.round(good / wm.length * 100) + "%", "Eating", "good choices") : tile("var(--s1)", 0, "–", "Eating", "no meals yet");
     var sd = streakDays(), done = Object.keys(T.done).length;
-    return '<section class="card stack" aria-label="This week"><div class="row-between"><h2 class="h2">This week</h2><span class="label-note">Mon to Sun</span></div>' +
+    return '<section class="card stack" aria-label="This week"><div class="row-between"><div><p class="eyebrow eb-r">Scoreboard</p><h2 class="h2">This week</h2></div><span class="label-note">Mon to Sun</span></div>' +
       '<div class="trio">' + train + eat + weightTile() + '</div>' +
       '<div><div class="nrow"><span>Logging streak</span><b>' + sd + (sd === 1 ? " day" : " days") + '</b></div><div class="nrow"><span>Workouts completed</span><b>' + done + '</b></div></div></section>';
   }
@@ -119,11 +119,11 @@
   }
   function prCard() {
     var recs = LIFT.records(), shown = R.all ? recs : recs.slice(0, 5);
-    var h = '<section class="card stack" aria-label="Personal records"><div class="row-between"><div><h2 class="h2">Personal records</h2><p class="hint">Heaviest weight logged for each lift.</p></div>' +
+    var h = '<section class="card stack" aria-label="Personal records"><div class="row-between"><div><p class="eyebrow eb-w">Work</p><h2 class="h2">Personal records</h2><p class="hint">Heaviest weight logged for each lift.</p></div>' +
       (R.form ? '' : '<button type="button" class="btn light sm" data-act="h-form">Log a lift</button>') + '</div>';
     if (R.form) h += liftForm();
     if (!recs.length) {
-      if (!R.form) h += '<p class="empty">No lifts yet. Type the weight on each exercise in Train and mark the workout done, or tap Log a lift. Your records show up here.</p>';
+      if (!R.form) h += '<p class="empty">No records yet. Type the weight on each exercise in Train and mark the workout done, or tap Log a lift. Every PR lands here.</p>';
     } else {
       h += '<ul class="prs">' + shown.map(prRow).join("") + '</ul>' +
         (recs.length > 5 ? '<button type="button" class="link" data-act="h-all" style="align-self:flex-start">' + (R.all ? 'Show fewer' : 'Show all ' + recs.length + ' lifts') + '</button>' : '');
@@ -160,8 +160,8 @@
   function trainCard() {
     var wk = weekCounts(8), total = wk.reduce(function (a, w) { return a + w.n; }, 0);
     var plan = TR.weekHasDays() ? T.week.filter(function (d) { return d && d.type !== "rest"; }).length : T.prefs.days.length;
-    var h = '<section class="card stack" aria-label="Training consistency"><div class="row-between"><div><h2 class="h2">Training consistency</h2><p class="hint">Workouts finished each week.</p></div><button type="button" class="link" data-act="tab" data-tab="train">Open Train</button></div>';
-    if (!total) return h + '<p class="empty">Mark a workout done in Train and your weekly count builds here.</p></section>';
+    var h = '<section class="card stack" aria-label="Training consistency"><div class="row-between"><div><p class="eyebrow eb-w">Work</p><h2 class="h2">Training consistency</h2><p class="hint">Workouts finished each week.</p></div><button type="button" class="link" data-act="tab" data-tab="train">Open Train</button></div>';
+    if (!total) return h + '<p class="empty">No reps in the bank yet. Finish a workout in Train and your weeks start stacking up here.</p></section>';
     return h + trainChart(wk, plan) + '<p class="hint">' + total + (total === 1 ? ' workout' : ' workouts') + ' in the last 8 weeks' + (plan ? ', ' + plan + ' planned per week.' : '.') + '</p></section>';
   }
 
@@ -170,8 +170,8 @@
     var t = todayKey(), from = ctx.addDays(t, -6), ms = S.meals.filter(function (m) { return m.day >= from && m.day <= t; }), days = {}, cal = 0, pro = 0, good = 0;
     ms.forEach(function (m) { days[m.day] = 1; cal += ctx.num(m.calories); pro += ctx.num(m.protein); if (m.rating === "good") good++; });
     var n = Object.keys(days).length, target = S.profile.kcal;
-    var h = '<section class="card stack" aria-label="Eating, last 7 days"><div class="row-between"><h2 class="h2">Eating, last 7 days</h2><button type="button" class="link" data-act="tab" data-tab="today">Open Today</button></div>';
-    if (!n) return h + '<p class="empty">Snap a meal on Today and your averages show up here.</p></section>';
+    var h = '<section class="card stack" aria-label="Eating, last 7 days"><div class="row-between"><div><p class="eyebrow eb-p">Play</p><h2 class="h2">Eating, last 7 days</h2></div><button type="button" class="link" data-act="tab" data-tab="today">Open Today</button></div>';
+    if (!n) return h + '<p class="empty">Snap a meal on Today and your fuel numbers show up here.</p></section>';
     var avg = cal / n, diff = avg - target, vs = Math.abs(diff) <= target * 0.05 ? "on target" : fmt(Math.abs(diff)) + (diff > 0 ? " over" : " under") + " target";
     return h + '<div><div class="nrow"><span>Average calories</span><b>' + fmt(avg) + ' kcal <small class="dl">(' + vs + ')</small></b></div>' +
       '<div class="nrow"><span>Average protein</span><b>' + fmt(pro / n) + ' g</b></div>' +
@@ -194,8 +194,8 @@
       '<text x="' + L + '" y="' + (H - 6) + '">' + pretty(list[0].day) + '</text><text x="' + (Wd - Rr) + '" y="' + (H - 6) + '" text-anchor="end">' + pretty(list[list.length - 1].day) + '</text></svg>';
   }
   function weightCard() {
-    var B = body(), e = B.entries, h = '<section class="card stack" aria-label="Weight"><div class="row-between"><h2 class="h2">Weight</h2><button type="button" class="link" data-act="tab" data-tab="body">Open Weight</button></div>';
-    if (!e.length) return h + '<p class="empty">Log a weigh-in in the Weight tab and your trend shows up here.</p></section>';
+    var B = body(), e = B.entries, h = '<section class="card stack" aria-label="Weight"><div class="row-between"><div><p class="eyebrow eb-r">Results</p><h2 class="h2">Weight</h2></div><button type="button" class="link" data-act="tab" data-tab="body">Open Weight</button></div>';
+    if (!e.length) return h + '<p class="empty">Log a weigh-in in the Weight tab and the scale starts keeping score here.</p></section>';
     var last = e[e.length - 1], cut = dayNum(last.day) - 30, recent = e.filter(function (x) { return dayNum(x.day) >= cut; }), list = recent.length > 1 ? recent : e;
     var base = e.filter(function (x) { return dayNum(x.day) <= cut; }), ref = base.length ? base[base.length - 1] : e[0];
     var change = e.length > 1 ? '<p class="side-l" style="margin:0">' + wSigned(last.kg - ref.kg) + (base.length ? ' in 30 days' : ' since your first weigh-in') + '</p>' : '<p class="side-l" style="margin:0">' + pretty(last.day, true) + '</p>';
@@ -210,8 +210,9 @@
   /* ---------- screen ---------- */
   function render(el) {
     var d = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-    var h = '<div><h1 class="h1">Your progress<em class="hl-b">at a glance.</em></h1><p class="lede">' + d + '. Meals, weight and training in one place.</p></div>';
+    var h = '<div><h1 class="h1"><span class="hl-o">Work hard.</span><em class="hl-b">Play hard.</em></h1><p class="lede">' + d + '. Put in the work, then earn the fun.</p></div>';
     h += weekCard();
+    h += ctx.PLAY ? ctx.PLAY.card() : "";
     h += ctx.COMPETE ? ctx.COMPETE.homeCard() : "";
     h += prCard() + trainCard() + eatCard() + weightCard();
     h += '<p class="fine">Saved only on this phone, apart from the group scores you choose to share. General fitness information, not medical advice.</p>';

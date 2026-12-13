@@ -1,4 +1,4 @@
--- Plate Check group challenge: run this once in your Supabase project.
+-- Work Hard Play Hard group challenge: run this once in your Supabase project.
 -- Supabase dashboard > SQL Editor > New query > paste everything > Run.
 --
 -- How it is locked down:
