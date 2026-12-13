@@ -1,0 +1,59 @@
+/* Home tab and group challenge */
+.btn.sm{min-height:40px;padding:0 16px;font-size:14px;white-space:nowrap;flex:none}
+.row-between>div{min-width:0}
+.empty{margin:0;color:var(--ink-2);font-size:14px}
+.alink{color:var(--accent-text);font-weight:600}
+.back-link{align-self:flex-start;padding:0}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}
+.tl{font-weight:700;font-size:14px;margin-top:8px}
+.ts{font-size:12px;color:var(--ink-2);line-height:1.25}
+.nrow small{font-weight:500}
+/* personal records */
+.prs{list-style:none;margin:0;padding:0}
+.pr{border-top:1px solid var(--hair)}
+.pr:first-child{border-top:0}
+.pr-main{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:12px 0;background:none;border:0;text-align:left;color:inherit}
+.pr-m{display:flex;flex-direction:column;min-width:0}
+.pr-m .nm{font-weight:600;overflow-wrap:anywhere}
+.pr-m .dt{font-size:13px;color:var(--ink-2)}
+.pr-r{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.pr-v{font-weight:800;font-size:22px;letter-spacing:-.03em;line-height:1}
+.pr-v small{font-size:12px;font-weight:600;color:var(--ink-2);margin-left:3px;letter-spacing:0}
+.up{font-size:12px;font-weight:700;color:var(--good-text);background:var(--good-bg);padding:2px 8px;border-radius:10px;white-space:nowrap}
+.newtag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--orange);background:var(--orange-bg);padding:2px 7px;border-radius:8px;vertical-align:2px;margin-left:4px}
+.pr-det{padding:2px 0 12px;display:flex;flex-direction:column;gap:6px}
+.pr-det .wl li{padding:10px 0}
+.lf{padding-top:2px}
+.chart .lo{fill:none;stroke:var(--orange);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .po{fill:var(--orange);stroke:var(--card);stroke-width:2}
+.chart .po.sm{fill:var(--card);stroke:var(--orange);stroke-width:2}
+.chart .tb{fill:var(--orange);opacity:.5}
+.chart .tb.on{opacity:1}
+.chart .tb.zero{fill:#2E333B;opacity:1}
+/* group challenge */
+.cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.cats::-webkit-scrollbar{display:none}
+.cats .chip{flex:none}
+.lb{list-style:none;margin:0;padding:0}
+.lb li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--hair)}
+.lb li:first-child{border-top:0}
+.lb-m{display:flex;flex-direction:column;min-width:0}
+.lb .nm{font-weight:600;overflow-wrap:anywhere}
+.lb .dt{font-size:13px;color:var(--ink-2)}
+.lb .val{font-weight:800;font-size:17px;letter-spacing:-.02em;text-align:right;white-space:nowrap}
+.rk{width:34px;height:34px;border-radius:50%;background:var(--card-2);display:grid;place-items:center;font-weight:800;font-size:15px}
+.rk.r1{background:#F2C14E;color:#1B1405}
+.rk.r2{background:#C9CED6;color:#14171A}
+.rk.r3{background:#D28B5A;color:#1A0E06}
+.rk.none{color:var(--ink-2);font-weight:600}
+.tag.you{background:var(--accent-soft);color:var(--accent-text);margin-left:4px;vertical-align:1px}
+.you-row .nm{color:var(--ink)}
+/* six tabs plus the camera button on narrow phones */
+@media (max-width:400px){
+  .tabs-in{gap:8px}
+  .fab{width:56px;height:56px}
+  .fab svg{width:25px;height:25px}
+  .pillnav{padding:4px;gap:1px}
+  .tab{font-size:10.5px}
+}

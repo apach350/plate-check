@@ -58,7 +58,7 @@
   var R = { showOptions: false, optLoading: false, building: false, err: "", ctl: null, sel: ctx.dow(new Date()), edit: null, swap: null, redo: -1 };
   R.showOptions = !weekHasDays() && T.options.length > 0;
 
-  function save() { ctx.lsSet("train", T); }
+  function save() { ctx.lsSet("train", T); document.dispatchEvent(new Event("pc-data")); }
   function weekHasDays() { return T.week.some(Boolean); }
   function todayKey() { return ctx.dayKey(Date.now()); }
   function dateFor(i) { return ctx.addDays(ctx.addDays(todayKey(), -ctx.dow(new Date())), i); }
@@ -70,6 +70,7 @@
   function toggleDone(i) {
     var k = dateFor(i); if (k > todayKey()) return false;
     if (T.done[k]) delete T.done[k]; else T.done[k] = true;
+    if (ctx.LIFT) ctx.LIFT.syncDay(k, T.done[k] ? T.week[i] : null);
     save(); return true;
   }
   function done(i) { return !!T.done[dateFor(i)]; }
@@ -192,7 +193,10 @@
     for (var i = 0; i < 7; i++) { var d = T.week[i]; if (d) sched[i] = d.type; }
     S.profile.schedule = sched; ctx.saveProfileSoon();
   }
-  function saveEx(di, ei, f) { T.week[di].exercises[ei] = normEx(f); save(); }
+  function saveEx(di, ei, f) {
+    T.week[di].exercises[ei] = normEx(f); save();
+    if (ctx.LIFT && T.done[dateFor(di)]) ctx.LIFT.upsertEx(dateFor(di), T.week[di].exercises[ei]);
+  }
   function removeEx(di, ei) { T.week[di].exercises.splice(ei, 1); save(); }
   function addEx(di) { var ex = T.week[di].exercises; ex.push({ name: "", sets: 3, reps: "10", rest: "60 sec", load: "", notes: "" }); return ex.length - 1; }
 

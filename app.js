@@ -60,7 +60,7 @@ var pill=function(r){r=RATE_LABEL[r]?r:"okay";return '<span class="pill pill-'+r
 
 /* ---------- state ---------- */
 var DEFAULT_PROFILE={goal:"",kcal:2000,work:"",diet:"",schedule:["rest","rest","rest","rest","rest","rest","rest"],likes:[],likesText:"",avoid:"",meals:"3s",cook:"mid"};
-var S={tab:"today",date:dayKey(Date.now()),mode:"pending",profile:clone(DEFAULT_PROFILE),profileState:"loading",
+var S={tab:"home",date:dayKey(Date.now()),mode:"pending",profile:clone(DEFAULT_PROFILE),profileState:"loading",
   meals:[],mealsState:"loading",plan:null,planLoading:true,planView:"intro",planState:"idle",planError:"",swap:null,planDay:dow(new Date()),
   caps:{loaded:false,images:false,slow:false},sheet:null};
 var sample=null,db=null,root=null,sheetSeq=0,uid=null;
@@ -497,7 +497,7 @@ function normDay(o){
 }
 
 /* ---------- plan: actions ---------- */
-function refresh(tab){if(S.tab===tab)render();}
+function refresh(tab){if(S.tab===tab||(S.tab==="home"&&tab==="today"))render();}
 async function planOptions(){
   if(!sample){toast("Meal plans aren't available in this view.");return;}
   S.planState="options";S.planError="";S.planCtl=new AbortController();refresh("plan");
@@ -603,8 +603,8 @@ function renderPlan(){
 
 /* ---------- render + events ---------- */
 function render(){
-  ["today","plan","setup","train","body"].forEach(function(t){var v=$("#view-"+t);if(v)v.hidden=S.tab!==t;});
-  $$(".tab").forEach(function(b){b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false");});
+  ["home","today","plan","setup","train","body","compete"].forEach(function(t){var v=$("#view-"+t);if(v)v.hidden=S.tab!==t;});
+  $$(".tab").forEach(function(b){b.setAttribute("aria-current",b.dataset.tab===(S.tab==="compete"?"home":S.tab)?"page":"false");});
   $("#fabWrap").hidden=S.tab!=="today";
   if(S.tab==="today")renderToday();else if(S.tab==="plan")renderPlan();else if(S.tab==="setup")renderSetup();
   else{var m=MODS.filter(function(x){return x&&x.tab===S.tab;})[0],v=$("#view-"+S.tab);if(m&&v)m.render(v);}

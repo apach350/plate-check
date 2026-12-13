@@ -4,6 +4,7 @@
   var $ = ctx.$, esc = ctx.esc, toast = ctx.toast;
   var KG_LB = 2.2046226218, MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var W = norm(ctx.lsGet("weights", {}));
+  ctx.BODY = { data: function () { return W; } };
   var R = { range: "90", confirm: "", date: "", draft: "" };
 
   function norm(w) {
@@ -14,7 +15,7 @@
     list.sort(function (a, b) { return a.day < b.day ? -1 : a.day > b.day ? 1 : 0; });
     return { unit: w.unit === "kg" ? "kg" : "lb", goalKg: typeof w.goalKg === "number" && w.goalKg > 0 ? w.goalKg : null, entries: list };
   }
-  function save() { ctx.lsSet("weights", W); }
+  function save() { ctx.lsSet("weights", W); document.dispatchEvent(new Event("pc-data")); }
   function disp(kg) { return W.unit === "lb" ? kg * KG_LB : kg; }
   function show(kg) { return disp(kg).toFixed(1); }
   function toKg(v) { return W.unit === "lb" ? v / KG_LB : v; }

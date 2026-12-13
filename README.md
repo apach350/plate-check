@@ -2,10 +2,14 @@
 
 A phone-first food diary. Take a photo of a meal or drink and get estimated calories and macros, a good / okay / not-great rating, what it does for your body, and healthier swaps. Meals are saved to a daily log with a 7-day chart, and the Meals tab builds three alternative weekly meal plans around your work, your workouts and the food you like.
 
+**Home** is the start screen: this week's training, eating and weight at a glance, your personal records, a weekly workout chart, a 7-day eating summary and your weight trend.
+
 Two more tabs cover training:
 
 - **Train**: photograph your weights and machines (or tick what you own), choose a goal, level, session length and training days, then pick one of three workout plans. Every session can be edited, swapped for an alternative, or have exercises added or removed, and you can record the weight you use. Mark sessions done, and send your training days to the meal planner.
 - **Weight**: log your body weight in pounds or kilograms, set an optional goal and watch the trend.
+
+**Personal records (PRs)** live on Home. Type the weight on an exercise in Train and tap **Mark workout done**, and that weight is logged. You can also tap **Log a lift** on Home. Tap a lift to see its progress line and history.
 
 Everything runs in the browser. There is no server and no account.
 
@@ -27,6 +31,20 @@ Everything runs in the browser. There is no server and no account.
 - Android (Chrome): menu > **Install app** or **Add to Home screen**.
 
 Then open it, go to **Setup**, and paste your API key from console.anthropic.com.
+
+## Group challenge setup
+
+The group leaderboard needs somewhere to keep everyone's scores. Each group uses its own free Supabase project, so there is no shared server and the data stays yours. One person does this once (about 5 minutes). Everyone else just taps an invite link.
+
+1. Sign up at supabase.com (free) and create a **New project**. Any name and region will do. Save the database password it asks for. The app never needs it.
+2. When the project is ready, open **SQL Editor > New query**, paste the whole of [`supabase.sql`](supabase.sql) from this repository, and press **Run**. It should say it ran without errors.
+3. Open **Project Settings > API Keys** and copy two things: the **Project URL** (looks like `https://abcdxyz.supabase.co`) and the **Publishable key** (starts with `sb_publishable_`). On older projects the **anon public** key works too.
+4. In Plate Check, open **Home > Set up a group > Start a group**. Enter your name, a group name, the URL and the key, then **Create group**.
+5. Tap **Share invite link** and send it to your friends. When they open it they type a name and join. If a friend uses the app from their home screen, they should copy the link, open the app, and choose **Join with a link**.
+
+What the leaderboard shows: workouts finished this week, weekly workout streak, PRs set in the last 30 days, strength gain (how far your best lifts have risen since you started logging them, which stands in for muscle gain because the app cannot measure muscle) and, only if you switch it on, weight change over 30 days as a percent. Meals, photos and your actual weight are never uploaded.
+
+How it is locked down: the two tables have no public access at all. The app can only call four small functions, a group can only be found by its long random code, and each member has a secret stored on their own phone, so nobody can overwrite another person's scores. Anyone who has an invite link can join that group, so share it only with people you want in. The publishable key inside the link is designed to be public. A free Supabase project may be paused after a long stretch without use. If the leaderboard stops loading, restore the project from the Supabase dashboard.
 
 ## Notes
 
