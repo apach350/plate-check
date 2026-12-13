@@ -194,7 +194,9 @@
     S.profile.schedule = sched; ctx.saveProfileSoon();
   }
   function saveEx(di, ei, f) {
+    var was = T.week[di].exercises[ei];
     T.week[di].exercises[ei] = normEx(f); save();
+    if (ctx.SETS && was && was.name) ctx.SETS.rename(dateFor(di), was.name, T.week[di].exercises[ei].name);
     if (ctx.LIFT && T.done[dateFor(di)]) ctx.LIFT.upsertEx(dateFor(di), T.week[di].exercises[ei]);
   }
   function removeEx(di, ei) { T.week[di].exercises.splice(ei, 1); save(); }

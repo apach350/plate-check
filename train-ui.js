@@ -77,11 +77,12 @@
     var line = x.sets + ' × ' + esc(x.reps) + (x.load ? ' @ ' + esc(x.load) : '') + (x.rest ? ' · rest ' + esc(x.rest) : '');
     return '<div class="ex"><span class="ex-ic" aria-hidden="true">' + I.dumb + '</span><div class="ex-m"><div class="nm">' + esc(x.name) + '</div><div class="dt">' + line + '</div>' + (x.notes ? '<div class="dt">' + esc(x.notes) + '</div>' : '') + '</div>' +
       '<div class="ex-act"><button type="button" class="link" data-act="t-ex-edit" data-d="' + i + '" data-e="' + j + '">Edit</button><button type="button" class="link" data-act="t-ex-swap" data-d="' + i + '" data-e="' + j + '">Swap</button></div>' +
-      (sw ? '<div class="ex-wide">' + swapArea(sw) + '</div>' : '') + '</div>';
+      (ctx.SETS ? ctx.SETS.block(i, j, x) : '') + (sw ? '<div class="ex-wide">' + swapArea(sw) + '</div>' : '') + '</div>';
   }
   function dayCard(i, d) {
     var h = '<section class="card daycard"><div class="row-between"><h2 class="h2 big">' + esc(d.title) + '</h2><span class="tag">' + esc(typeName(d.type)) + '</span></div><p class="hint metaline">' + (d.type === "rest" ? '' : I.clock + ' ') + DAY_LONG[i] + (d.type === "rest" ? '' : ' · about ' + d.minutes + ' min') + '</p>';
     if (d.type === "rest") return h + '<p style="margin:8px 0 0">' + esc(d.note || "Recovery is part of the plan. An easy walk or some stretching is plenty.") + '</p></section>';
+    if (ctx.SETS) h += ctx.SETS.summary(i, d);
     if (d.warmup) h += '<div class="block"><b>Warm-up</b>' + esc(d.warmup) + '</div>';
     h += d.exercises.map(function (x, j) { return exRow(i, j, x); }).join("");
     h += '<button type="button" class="link" data-act="t-ex-add" data-d="' + i + '" style="margin-top:6px">Add an exercise</button>';
@@ -120,12 +121,16 @@
       equipCard() + prefsCard() + planArea() + (R.err ? '<div class="err">' + esc(R.err) + '</div>' : '') +
       '<p class="fine">General fitness guidance, not medical advice. Stop if something hurts, and check with your doctor before starting a new program if you have a health condition.</p>';
   }
+  function setsNote(i, d) {
+    var p = ctx.SETS ? ctx.SETS.progress(i, d) : null;
+    return p && p.done ? ' · ' + p.done + ' of ' + p.total + ' sets logged' : '';
+  }
   function todayCard(k) {
     if (k !== TR.todayKey() || !TR.weekHasDays()) return "";
     var i = ctx.dow(new Date()), d = T.week[i]; if (!d) return "";
     if (d.type === "rest") return '<section class="card"><p class="eyebrow">Today\'s workout</p><h2 class="h2">Rest day</h2><p class="hint" style="margin:4px 0 0">' + esc(d.note || "Recovery is part of the plan. An easy walk or some stretching is plenty.") + '</p></section>';
     return '<section class="card stack"><div class="row-between"><div class="row-gap"><span class="ex-ic ex-ic-lg" aria-hidden="true">' + I.dumb + '</span><div><p class="eyebrow">Today\'s workout</p><h2 class="h2">' + esc(d.title) + '</h2></div></div>' +
-      (TR.done(i) ? '<span class="pill pill-good"><i>' + I.check + '</i>Done</span>' : '') + '</div><p class="hint" style="margin:0">' + esc(typeName(d.type)) + ' · about ' + d.minutes + ' min · ' + d.exercises.length + ' exercises</p>' +
+      (TR.done(i) ? '<span class="pill pill-good"><i>' + I.check + '</i>Done</span>' : '') + '</div><p class="hint" style="margin:0">' + esc(typeName(d.type)) + ' · about ' + d.minutes + ' min · ' + d.exercises.length + ' exercises' + setsNote(i, d) + '</p>' +
       '<button type="button" class="btn primary" data-act="t-open-today">Open workout</button></section>';
   }
 

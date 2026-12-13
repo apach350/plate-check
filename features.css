@@ -48,3 +48,26 @@ input[type=date]:focus{outline:0;border-color:var(--accent)}
 .check{width:22px;height:22px;border-radius:7px;border:2px solid var(--check);display:grid;place-items:center;color:transparent;margin-top:1px}
 .found button[aria-pressed="true"] .check{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .tips{margin:0;padding-left:18px;color:var(--ink-2);font-size:14px;display:grid;gap:4px}
+
+/* set-by-set log */
+.sets{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:6px;min-width:0}
+.sets>*{min-width:0}
+.sets-last{margin:0}
+.sets-h,.srow{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 44px 28px;gap:8px;align-items:center}
+.sets-h{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.sets-h span:nth-child(2),.sets-h span:nth-child(3){text-align:center}
+.sn{font-weight:700;color:var(--ink-2);text-align:center}
+.srow input[type=text]{min-height:44px;padding:8px 6px;text-align:center;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.srow.ok input[type=text]{background:var(--accent-soft);color:var(--accent-text)}
+.sck{width:44px;height:44px;border-radius:50%;border:2px solid var(--check);background:transparent;color:transparent;display:grid;place-items:center;padding:0}
+.sck svg{width:20px;height:20px}
+.sck[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.sx{width:28px;height:44px;border:0;background:none;color:var(--ink-2);font-size:22px;line-height:1;padding:0}
+.sets-f{display:flex;gap:18px;align-items:center}
+.sets-f .link{padding:8px 0}
+.sets-hist{list-style:none;margin:0;padding:0;display:grid;font-size:13px}
+.sets-hist li{display:grid;grid-template-columns:100px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--hair)}
+.sets-hist span{color:var(--ink-2);overflow-wrap:anywhere}
+.sprog{display:flex;align-items:center;gap:10px;margin:8px 0 4px;font-size:13px;color:var(--ink-2)}
+.sbar{flex:1;height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--accent);border-radius:3px}

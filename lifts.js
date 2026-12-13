@@ -103,9 +103,12 @@
     L.entries = L.entries.filter(function (e) { return e.id !== id; });
     autoEntry(day, x); save();
   }
+  /* The heaviest finished set wins when sets were logged. Otherwise the weight typed on the exercise is used. */
   function autoEntry(day, x) {
-    var p = parseLoad(x.load), k = keyOf(x.name); if (!p || !k) return;
-    var e = cleanEntry({ id: "auto:" + day + ":" + k, day: day, name: x.name, v: p.v, u: p.u, reps: null, src: "auto" });
+    var S = ctx.SETS, k = keyOf(x.name); if (!k) return;
+    var logged = S && S.has(day, x.name), b = logged ? S.best(day, x.name) : null, p = b || (logged ? null : parseLoad(x.load));
+    if (!p) return;
+    var e = cleanEntry({ id: "auto:" + day + ":" + k, day: day, name: x.name, v: p.v, u: p.u, reps: b ? b.r : null, src: "auto" });
     if (e) { L.entries = L.entries.filter(function (o) { return o.id !== e.id; }); L.entries.push(e); }
   }
 

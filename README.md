@@ -15,7 +15,9 @@ Two more tabs cover training:
 
 **Monthly medals** reward consistency. A week is perfect when every workout in your plan is done, Monday to Sunday. A month earns a medal when three of its weeks are perfect (a week counts toward the month it starts in). Home shows this month's progress, a shelf of your medals, and a ghost medal for the month still in progress. If you undo workouts so that this month falls below three perfect weeks, that month's medal is taken back. Medals from earlier months stay. Your medal count and the months you earned them are shared with your group, and nothing else about your reward choices is.
 
-**Personal records (PRs)** live on Home. Type the weight on an exercise in Train and tap **Mark workout done**, and that weight is logged. You can also tap **Log a lift** on Home. Tap a lift to see its progress line and history.
+**Set-by-set logging.** On a training day that has started (today, or an earlier day this week), every exercise in Train shows one row per planned set. Type the weight and reps and tap the circle to log the set. Faint numbers in an empty box come from the same set last time, or from the plan if there is no history, and the circle uses them when you leave the box empty. A plan range such as 8-10 reps is only a hint, so type the reps you did. Use **Add a set** for extra sets, and the × to drop a set you haven't logged. The line above the sets shows what you did last time, and **History** (after two earlier sessions) lists older sessions. A progress bar on the day shows how many sets are logged. Future days can't be logged. Set logs stay on your phone (the last 365 days) and are never shared with a group.
+
+**Personal records (PRs)** live on Home. When you tap **Mark workout done**, the heaviest set you logged for each exercise is saved as that day's record, with its reps. If you didn't log sets, the weight typed on the exercise is used instead. You can also tap **Log a lift** on Home. Tap a lift to see its progress line and history.
 
 Everything runs in the browser. There is no server and no account.
 
